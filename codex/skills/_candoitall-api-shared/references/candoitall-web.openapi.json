@@ -4494,7 +4494,7 @@
                         "properties": {
                           "kind": {
                             "type": "integer",
-                            "description": "The link kind, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo."
+                            "description": "The link kind, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo."
                           },
                           "label": {
                             "type": "string",
@@ -7094,7 +7094,7 @@
                           },
                           "status": {
                             "type": "string",
-                            "description": "Free-text status, for example Draft, Active or Done. Progress and the finished state are derived from words in it (see `progressMode`)."
+                            "description": "Free-text status, for example Draft, Active or Done. A status edit also updates the node's displayed progress."
                           },
                           "notes": {
                             "type": [
@@ -7157,7 +7157,7 @@
                               "integer",
                               "string"
                             ],
-                            "description": "Progress from 0 through 100, or -1 when it is not tracked. Unless set explicitly, it follows the status: for example 28 for draft, planned, pending or queued, 62 for active, running or blocked, 78 for review or testing, and 100 for done, complete, approved, ready or final.",
+                            "description": "Progress from 0 through 100, or -1 when it is not tracked. A newly authored node starts at 0 unless an initial progress was selected. Later status edits set the progress from the status text: for example 0 for draft or planned, 62 for active or running, 78 for review or testing, and 100 for done or complete.",
                             "format": "int32"
                           },
                           "markerIcon": {
@@ -7571,7 +7571,7 @@
                           },
                           "kind": {
                             "type": "integer",
-                            "description": "Meaning of the link, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo. For DependsOn the source depends on the target."
+                            "description": "Meaning of the link, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo. For DependsOn the source depends on the target. RelatesTo is undirected."
                           },
                           "isUserAuthored": {
                             "type": "boolean",
@@ -7643,7 +7643,7 @@
                                   },
                                   "kind": {
                                     "type": "integer",
-                                    "description": "Original relationship kind. Values: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo. Return the value from the canonical read unchanged."
+                                    "description": "Original relationship kind. Values: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo. Return the value from the canonical read unchanged."
                                   }
                                 },
                                 "description": "Original link state from a canonical read. Return it unchanged when removing the link; missing or stale state is rejected with HTTP 409."
@@ -7651,7 +7651,7 @@
                             ]
                           }
                         },
-                        "description": "One directed link between two nodes of a project structure, returned by the structure read when `includeLinks` is true."
+                        "description": "One link between two nodes of a project structure, returned by the structure read when `includeLinks` is true."
                       },
                       "description": "Links whose source and target are both in `nodes`; empty unless `includeLinks` was true."
                     },
@@ -7823,7 +7823,7 @@
                                   },
                                   "kind": {
                                     "type": "integer",
-                                    "description": "Original relationship kind. Values: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo. Return the value from the canonical read unchanged."
+                                    "description": "Original relationship kind. Values: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo. Return the value from the canonical read unchanged."
                                   },
                                   "isUserAuthored": {
                                     "type": "boolean",
@@ -7838,7 +7838,7 @@
                                     "format": "uuid"
                                   }
                                 },
-                                "description": "Directed relationship between project structure nodes, including its persisted occurrence when available."
+                                "description": "Relationship between project structure nodes, with its stored endpoints and occurrence identity when available. RelatesTo works in either direction."
                               },
                               "description": "Original user-authored links. Return the complete collection unchanged."
                             }
@@ -10493,7 +10493,7 @@
                     },
                     "status": {
                       "type": "string",
-                      "description": "Free-text status, for example Draft, Active or Done. Progress and the finished state are derived from words in it (see `progressMode`)."
+                      "description": "Free-text status, for example Draft, Active or Done. A status edit also updates the node's displayed progress."
                     },
                     "notes": {
                       "type": [
@@ -10556,7 +10556,7 @@
                         "integer",
                         "string"
                       ],
-                      "description": "Progress from 0 through 100, or -1 when it is not tracked. Unless set explicitly, it follows the status: for example 28 for draft, planned, pending or queued, 62 for active, running or blocked, 78 for review or testing, and 100 for done, complete, approved, ready or final.",
+                      "description": "Progress from 0 through 100, or -1 when it is not tracked. A newly authored node starts at 0 unless an initial progress was selected. Later status edits set the progress from the status text: for example 0 for draft or planned, 62 for active or running, 78 for review or testing, and 100 for done or complete.",
                       "format": "int32"
                     },
                     "markerIcon": {
@@ -11363,7 +11363,7 @@
                     },
                     "status": {
                       "type": "string",
-                      "description": "Free-text status, for example Draft, Active or Done. Progress and the finished state are derived from words in it (see `progressMode`)."
+                      "description": "Free-text status, for example Draft, Active or Done. A status edit also updates the node's displayed progress."
                     },
                     "notes": {
                       "type": [
@@ -11426,7 +11426,7 @@
                         "integer",
                         "string"
                       ],
-                      "description": "Progress from 0 through 100, or -1 when it is not tracked. Unless set explicitly, it follows the status: for example 28 for draft, planned, pending or queued, 62 for active, running or blocked, 78 for review or testing, and 100 for done, complete, approved, ready or final.",
+                      "description": "Progress from 0 through 100, or -1 when it is not tracked. A newly authored node starts at 0 unless an initial progress was selected. Later status edits set the progress from the status text: for example 0 for draft or planned, 62 for active or running, 78 for review or testing, and 100 for done or complete.",
                       "format": "int32"
                     },
                     "markerIcon": {
@@ -12233,7 +12233,7 @@
                     },
                     "status": {
                       "type": "string",
-                      "description": "Free-text status, for example Draft, Active or Done. Progress and the finished state are derived from words in it (see `progressMode`)."
+                      "description": "Free-text status, for example Draft, Active or Done. A status edit also updates the node's displayed progress."
                     },
                     "notes": {
                       "type": [
@@ -12296,7 +12296,7 @@
                         "integer",
                         "string"
                       ],
-                      "description": "Progress from 0 through 100, or -1 when it is not tracked. Unless set explicitly, it follows the status: for example 28 for draft, planned, pending or queued, 62 for active, running or blocked, 78 for review or testing, and 100 for done, complete, approved, ready or final.",
+                      "description": "Progress from 0 through 100, or -1 when it is not tracked. A newly authored node starts at 0 unless an initial progress was selected. Later status edits set the progress from the status text: for example 0 for draft or planned, 62 for active or running, 78 for review or testing, and 100 for done or complete.",
                       "format": "int32"
                     },
                     "markerIcon": {
@@ -13098,7 +13098,7 @@
                     },
                     "status": {
                       "type": "string",
-                      "description": "Free-text status, for example Draft, Active or Done. Progress and the finished state are derived from words in it (see `progressMode`)."
+                      "description": "Free-text status, for example Draft, Active or Done. A status edit also updates the node's displayed progress."
                     },
                     "notes": {
                       "type": [
@@ -13161,7 +13161,7 @@
                         "integer",
                         "string"
                       ],
-                      "description": "Progress from 0 through 100, or -1 when it is not tracked. Unless set explicitly, it follows the status: for example 28 for draft, planned, pending or queued, 62 for active, running or blocked, 78 for review or testing, and 100 for done, complete, approved, ready or final.",
+                      "description": "Progress from 0 through 100, or -1 when it is not tracked. A newly authored node starts at 0 unless an initial progress was selected. Later status edits set the progress from the status text: for example 0 for draft or planned, 62 for active or running, 78 for review or testing, and 100 for done or complete.",
                       "format": "int32"
                     },
                     "markerIcon": {
@@ -15642,7 +15642,7 @@
                     },
                     "status": {
                       "type": "string",
-                      "description": "Free-text status, for example Draft, Active or Done. Progress and the finished state are derived from words in it (see `progressMode`)."
+                      "description": "Free-text status, for example Draft, Active or Done. A status edit also updates the node's displayed progress."
                     },
                     "notes": {
                       "type": [
@@ -15705,7 +15705,7 @@
                         "integer",
                         "string"
                       ],
-                      "description": "Progress from 0 through 100, or -1 when it is not tracked. Unless set explicitly, it follows the status: for example 28 for draft, planned, pending or queued, 62 for active, running or blocked, 78 for review or testing, and 100 for done, complete, approved, ready or final.",
+                      "description": "Progress from 0 through 100, or -1 when it is not tracked. A newly authored node starts at 0 unless an initial progress was selected. Later status edits set the progress from the status text: for example 0 for draft or planned, 62 for active or running, 78 for review or testing, and 100 for done or complete.",
                       "format": "int32"
                     },
                     "markerIcon": {
@@ -16424,7 +16424,7 @@
                     },
                     "status": {
                       "type": "string",
-                      "description": "Free-text status, for example Draft, Active or Done. Progress and the finished state are derived from words in it (see `progressMode`)."
+                      "description": "Free-text status, for example Draft, Active or Done. A status edit also updates the node's displayed progress."
                     },
                     "notes": {
                       "type": [
@@ -16487,7 +16487,7 @@
                         "integer",
                         "string"
                       ],
-                      "description": "Progress from 0 through 100, or -1 when it is not tracked. Unless set explicitly, it follows the status: for example 28 for draft, planned, pending or queued, 62 for active, running or blocked, 78 for review or testing, and 100 for done, complete, approved, ready or final.",
+                      "description": "Progress from 0 through 100, or -1 when it is not tracked. A newly authored node starts at 0 unless an initial progress was selected. Later status edits set the progress from the status text: for example 0 for draft or planned, 62 for active or running, 78 for review or testing, and 100 for done or complete.",
                       "format": "int32"
                     },
                     "markerIcon": {
@@ -17191,7 +17191,7 @@
                           },
                           "linkKind": {
                             "type": "integer",
-                            "description": "Meaning of the link, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo."
+                            "description": "Meaning of the link, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo."
                           }
                         },
                         "description": "Caller-created link that a subtree copy did not copy because one end lies outside the copied set. The original link is unchanged."
@@ -17528,7 +17528,7 @@
                           },
                           "linkKind": {
                             "type": "integer",
-                            "description": "Kind of the deleted link, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo."
+                            "description": "Kind of the deleted link, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo."
                           },
                           "isSystemManaged": {
                             "type": "boolean",
@@ -17828,7 +17828,7 @@
                           },
                           "linkKind": {
                             "type": "integer",
-                            "description": "Kind of the deleted link, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo."
+                            "description": "Kind of the deleted link, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo."
                           },
                           "isSystemManaged": {
                             "type": "boolean",
@@ -18367,7 +18367,7 @@
                         },
                         "kind": {
                           "type": "integer",
-                          "description": "Meaning of the link, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo. For DependsOn the source depends on the target."
+                          "description": "Meaning of the link, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo. For DependsOn the source depends on the target. RelatesTo is undirected."
                         },
                         "isUserAuthored": {
                           "type": "boolean",
@@ -18439,7 +18439,7 @@
                                 },
                                 "kind": {
                                   "type": "integer",
-                                  "description": "Original relationship kind. Values: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo. Return the value from the canonical read unchanged."
+                                  "description": "Original relationship kind. Values: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo. Return the value from the canonical read unchanged."
                                 }
                               },
                               "description": "Original link state from a canonical read. Return it unchanged when removing the link; missing or stale state is rejected with HTTP 409."
@@ -18447,7 +18447,7 @@
                           ]
                         }
                       },
-                      "description": "The link that was requested, echoed back with `isUserAuthored` true."
+                      "description": "The stored link with its original endpoints and `isUserAuthored` true."
                     }
                   },
                   "description": "Result of a committed link creation or removal."
@@ -19116,7 +19116,7 @@
                         },
                         "status": {
                           "type": "string",
-                          "description": "Free-text status, for example Draft, Active or Done. Progress and the finished state are derived from words in it (see `progressMode`)."
+                          "description": "Free-text status, for example Draft, Active or Done. A status edit also updates the node's displayed progress."
                         },
                         "notes": {
                           "type": [
@@ -19179,7 +19179,7 @@
                             "integer",
                             "string"
                           ],
-                          "description": "Progress from 0 through 100, or -1 when it is not tracked. Unless set explicitly, it follows the status: for example 28 for draft, planned, pending or queued, 62 for active, running or blocked, 78 for review or testing, and 100 for done, complete, approved, ready or final.",
+                          "description": "Progress from 0 through 100, or -1 when it is not tracked. A newly authored node starts at 0 unless an initial progress was selected. Later status edits set the progress from the status text: for example 0 for draft or planned, 62 for active or running, 78 for review or testing, and 100 for done or complete.",
                           "format": "int32"
                         },
                         "markerIcon": {
@@ -20103,7 +20103,7 @@
                         },
                         "status": {
                           "type": "string",
-                          "description": "Free-text status, for example Draft, Active or Done. Progress and the finished state are derived from words in it (see `progressMode`)."
+                          "description": "Free-text status, for example Draft, Active or Done. A status edit also updates the node's displayed progress."
                         },
                         "notes": {
                           "type": [
@@ -20166,7 +20166,7 @@
                             "integer",
                             "string"
                           ],
-                          "description": "Progress from 0 through 100, or -1 when it is not tracked. Unless set explicitly, it follows the status: for example 28 for draft, planned, pending or queued, 62 for active, running or blocked, 78 for review or testing, and 100 for done, complete, approved, ready or final.",
+                          "description": "Progress from 0 through 100, or -1 when it is not tracked. A newly authored node starts at 0 unless an initial progress was selected. Later status edits set the progress from the status text: for example 0 for draft or planned, 62 for active or running, 78 for review or testing, and 100 for done or complete.",
                           "format": "int32"
                         },
                         "markerIcon": {
@@ -22841,7 +22841,7 @@
                     },
                     "status": {
                       "type": "string",
-                      "description": "Free-text status, for example Draft, Active or Done. Progress and the finished state are derived from words in it (see `progressMode`)."
+                      "description": "Free-text status, for example Draft, Active or Done. A status edit also updates the node's displayed progress."
                     },
                     "notes": {
                       "type": [
@@ -22904,7 +22904,7 @@
                         "integer",
                         "string"
                       ],
-                      "description": "Progress from 0 through 100, or -1 when it is not tracked. Unless set explicitly, it follows the status: for example 28 for draft, planned, pending or queued, 62 for active, running or blocked, 78 for review or testing, and 100 for done, complete, approved, ready or final.",
+                      "description": "Progress from 0 through 100, or -1 when it is not tracked. A newly authored node starts at 0 unless an initial progress was selected. Later status edits set the progress from the status text: for example 0 for draft or planned, 62 for active or running, 78 for review or testing, and 100 for done or complete.",
                       "format": "int32"
                     },
                     "markerIcon": {
@@ -24491,7 +24491,7 @@
                         },
                         "kind": {
                           "type": "integer",
-                          "description": "Meaning of the link, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo. For DependsOn the source depends on the target."
+                          "description": "Meaning of the link, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo. For DependsOn the source depends on the target. RelatesTo is undirected."
                         },
                         "isUserAuthored": {
                           "type": "boolean",
@@ -24563,7 +24563,7 @@
                                 },
                                 "kind": {
                                   "type": "integer",
-                                  "description": "Original relationship kind. Values: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo. Return the value from the canonical read unchanged."
+                                  "description": "Original relationship kind. Values: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo. Return the value from the canonical read unchanged."
                                 }
                               },
                               "description": "Original link state from a canonical read. Return it unchanged when removing the link; missing or stale state is rejected with HTTP 409."
@@ -24571,7 +24571,7 @@
                           ]
                         }
                       },
-                      "description": "The link that was requested, echoed back with `isUserAuthored` true."
+                      "description": "The stored link with its original endpoints and `isUserAuthored` true."
                     }
                   },
                   "description": "Result of a committed link creation or removal."
@@ -24837,7 +24837,7 @@
                         },
                         "kind": {
                           "type": "integer",
-                          "description": "Meaning of the link, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo. For DependsOn the source depends on the target."
+                          "description": "Meaning of the link, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo. For DependsOn the source depends on the target. RelatesTo is undirected."
                         },
                         "isUserAuthored": {
                           "type": "boolean",
@@ -24909,7 +24909,7 @@
                                 },
                                 "kind": {
                                   "type": "integer",
-                                  "description": "Original relationship kind. Values: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo. Return the value from the canonical read unchanged."
+                                  "description": "Original relationship kind. Values: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo. Return the value from the canonical read unchanged."
                                 }
                               },
                               "description": "Original link state from a canonical read. Return it unchanged when removing the link; missing or stale state is rejected with HTTP 409."
@@ -24917,7 +24917,7 @@
                           ]
                         }
                       },
-                      "description": "The link that was requested, echoed back with `isUserAuthored` true."
+                      "description": "The stored link with its original endpoints and `isUserAuthored` true."
                     }
                   },
                   "description": "Result of a committed link creation or removal."
@@ -25146,7 +25146,7 @@
                         },
                         "kind": {
                           "type": "integer",
-                          "description": "Meaning of the link, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo. For DependsOn the source depends on the target."
+                          "description": "Meaning of the link, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo. For DependsOn the source depends on the target. RelatesTo is undirected."
                         },
                         "isUserAuthored": {
                           "type": "boolean",
@@ -25218,7 +25218,7 @@
                                 },
                                 "kind": {
                                   "type": "integer",
-                                  "description": "Original relationship kind. Values: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo. Return the value from the canonical read unchanged."
+                                  "description": "Original relationship kind. Values: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo. Return the value from the canonical read unchanged."
                                 }
                               },
                               "description": "Original link state from a canonical read. Return it unchanged when removing the link; missing or stale state is rejected with HTTP 409."
@@ -25226,7 +25226,7 @@
                           ]
                         }
                       },
-                      "description": "The link that was requested, echoed back with `isUserAuthored` true."
+                      "description": "The stored link with its original endpoints and `isUserAuthored` true."
                     }
                   },
                   "description": "Result of a committed link creation or removal."
@@ -25455,7 +25455,7 @@
                         },
                         "kind": {
                           "type": "integer",
-                          "description": "Meaning of the link, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo. For DependsOn the source depends on the target."
+                          "description": "Meaning of the link, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo. For DependsOn the source depends on the target. RelatesTo is undirected."
                         },
                         "isUserAuthored": {
                           "type": "boolean",
@@ -25527,7 +25527,7 @@
                                 },
                                 "kind": {
                                   "type": "integer",
-                                  "description": "Original relationship kind. Values: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo. Return the value from the canonical read unchanged."
+                                  "description": "Original relationship kind. Values: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo. Return the value from the canonical read unchanged."
                                 }
                               },
                               "description": "Original link state from a canonical read. Return it unchanged when removing the link; missing or stale state is rejected with HTTP 409."
@@ -25535,7 +25535,7 @@
                           ]
                         }
                       },
-                      "description": "The link that was requested, echoed back with `isUserAuthored` true."
+                      "description": "The stored link with its original endpoints and `isUserAuthored` true."
                     }
                   },
                   "description": "Result of a committed link creation or removal."
@@ -26732,7 +26732,7 @@
                     },
                     "status": {
                       "type": "string",
-                      "description": "Free-text status, for example Draft, Active or Done. Progress and the finished state are derived from words in it (see `progressMode`)."
+                      "description": "Free-text status, for example Draft, Active or Done. A status edit also updates the node's displayed progress."
                     },
                     "notes": {
                       "type": [
@@ -26795,7 +26795,7 @@
                         "integer",
                         "string"
                       ],
-                      "description": "Progress from 0 through 100, or -1 when it is not tracked. Unless set explicitly, it follows the status: for example 28 for draft, planned, pending or queued, 62 for active, running or blocked, 78 for review or testing, and 100 for done, complete, approved, ready or final.",
+                      "description": "Progress from 0 through 100, or -1 when it is not tracked. A newly authored node starts at 0 unless an initial progress was selected. Later status edits set the progress from the status text: for example 0 for draft or planned, 62 for active or running, 78 for review or testing, and 100 for done or complete.",
                       "format": "int32"
                     },
                     "markerIcon": {
@@ -48732,6 +48732,92 @@
         ]
       }
     },
+    "/api/processes/launch/previous-teams": {
+      "get": {
+        "tags": [
+          "Processes"
+        ],
+        "summary": "List previous teams for a process launch",
+        "description": "Lists up to 30 ended runs with agent assignments for the given definition and current project lifetime. Omit projectId for organization runs. Repeat the same query with nextCursor to continue. Use a runId as previousTeamRunId on launch. Requires process read permission. Does not start a run or contact an agent.",
+        "operationId": "ListPreviousProcessTeams",
+        "parameters": [
+          {
+            "name": "definitionId",
+            "in": "query",
+            "description": "Process definition ID returned in launchPlan.definitionId.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "projectId",
+            "in": "query",
+            "description": "Current project ID. Omit for organization runs.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "Opaque nextCursor from the previous page, repeated with the same scope and definition.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reusable run identities, newest first, and an opaque continuation cursor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcessPreviousTeamsApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or violates the documented field and capability limits; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials are missing, invalid, expired or no longer live; no authenticated authority was established.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated credential lacks the required capability or credential kind; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/processes/launch/decision-contracts": {
       "get": {
         "tags": [
@@ -59693,7 +59779,7 @@
           },
           "model": {
             "type": "string",
-            "description": "Transcription model name sent to the provider. Defaults to `gpt-4o-mini-transcribe`; a blank value falls back to that default when the settings are applied."
+            "description": "Transcription model name sent to the provider. Defaults to `gpt-transcribe`; a blank value falls back to that default when the settings are applied."
           },
           "language": {
             "type": "string",
@@ -69774,6 +69860,16 @@
               }
             ],
             "description": "Behavior category of the definition step. Values: 0 Unspecified, 1 Start, 2 Work, 3 Decision, 4 Review, 5 Approval, 6 Delivery, 7 Subprocess, 8 End."
+          },
+          "referenceOwnerStepKey": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcessDefinitionStepKey"
+              }
+            ]
           }
         },
         "description": "Canvas node representing a step, role, artifact or subprocess boundary; geometry uses canvas coordinates."
@@ -72505,6 +72601,22 @@
               }
             ],
             "description": "Optional explicit supported planning execution contract and policy override, validated during preparation."
+          },
+          "previousTeamRunId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Optional runId from GET /api/processes/launch/previous-teams for this definition and project lifetime. Rechecks the saved agent identities against current readiness.",
+            "format": "uuid"
+          },
+          "staffingMode": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProcessStaffingMode"
+              }
+            ],
+            "description": "0 (default) matches algorithmically. 1 explicitly requests a potentially billable managed HR review, including on /launch/check. Requires a nonempty callerIntentId. With API authorization enabled, requires both process and agent execution scopes. Preserve the entire input and intent for replay. Values: 0 Algorithmic, 1 HrReviewed."
           }
         },
         "description": "Original Process launch request."
@@ -72860,6 +72972,17 @@
               }
             ],
             "description": "Resolved planning execution contract and effective captured policy, or null for a launch without this contract."
+          },
+          "staffingReview": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProcessStaffingHrReview"
+              }
+            ],
+            "description": "Saved managed HR assessment, including the execution ID for provenance. Null when no HR review was completed."
           }
         },
         "description": "Prepared Process launch plan for explicit review."
@@ -73596,6 +73719,53 @@
       "ProcessPlanningReviewState": {
         "type": "integer",
         "description": "Planning review availability; recovery must retain the original action. Values: 0 AwaitingChoice, 1 RecoveryRequired, 2 Settled, 3 Unavailable."
+      },
+      "ProcessPreviousTeamApiView": {
+        "required": [
+          "runId",
+          "endedAtUtc",
+          "disposition"
+        ],
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "description": "Supply this ID as previousTeamRunId to recheck the run's team for a new launch.",
+            "format": "uuid"
+          },
+          "endedAtUtc": {
+            "type": "string",
+            "description": "UTC time at which this run ended.",
+            "format": "date-time"
+          },
+          "disposition": {
+            "type": "string",
+            "description": "Recorded final disposition of this run."
+          }
+        }
+      },
+      "ProcessPreviousTeamsApiResponse": {
+        "required": [
+          "teams",
+          "nextCursor"
+        ],
+        "type": "object",
+        "properties": {
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProcessPreviousTeamApiView"
+            },
+            "description": "Eligible prior runs for this scope and definition, including their final disposition."
+          },
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Continuation cursor to repeat with the same scope and definition, or null on the last page."
+          }
+        }
       },
       "ProcessProjectionFreshnessApiView": {
         "required": [
@@ -75913,6 +76083,65 @@
       "ProcessRuntimeTransitionOutcome": {
         "type": "integer",
         "description": "Outcome of the requested Process runtime transition. Values: 0 Applied, 1 Duplicate, 2 Rejected."
+      },
+      "ProcessStaffingHrRecommendation": {
+        "required": [
+          "stepKey",
+          "agentId",
+          "rationale"
+        ],
+        "type": "object",
+        "properties": {
+          "stepKey": {
+            "type": "string",
+            "description": "Key of the reviewed process step."
+          },
+          "agentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Recommended eligible agent, or null when HR abstained.",
+            "format": "uuid"
+          },
+          "rationale": {
+            "type": "string",
+            "description": "Reason given for this recommendation."
+          }
+        },
+        "description": "Managed HR recommendation for one process step."
+      },
+      "ProcessStaffingHrReview": {
+        "required": [
+          "reviewerAgentId",
+          "executionRunId",
+          "recommendations"
+        ],
+        "type": "object",
+        "properties": {
+          "reviewerAgentId": {
+            "type": "string",
+            "description": "Managed agent that assessed the team.",
+            "format": "uuid"
+          },
+          "executionRunId": {
+            "type": "string",
+            "description": "Agent execution run that produced the assessment.",
+            "format": "uuid"
+          },
+          "recommendations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProcessStaffingHrRecommendation"
+            },
+            "description": "Recommendations for the reviewed agent steps."
+          }
+        },
+        "description": "Saved managed HR assessment, including the execution ID for provenance. Null when no HR review was completed."
+      },
+      "ProcessStaffingMode": {
+        "type": "integer",
+        "description": "0 (default) matches algorithmically. 1 explicitly requests a potentially billable managed HR review, including on /launch/check. Requires a nonempty callerIntentId. With API authorization enabled, requires both process and agent execution scopes. Preserve the entire input and intent for replay. Values: 0 Algorithmic, 1 HrReviewed."
       },
       "ProcessStepRoleResponsibilityKind": {
         "type": "integer",
@@ -80059,7 +80288,7 @@
       },
       "ProjectObjectLinkKind": {
         "type": "integer",
-        "description": "Meaning of a directed link between two project structure nodes, as a JSON integer. 0 Contains (parent-child containment maintained by the owner; set it through a parent node key or a reparent operation), 1 DependsOn (a task or scheduling prerequisite: the source depends on the target), 2 Uses (the source consumes, references or needs the target), 3 Validates (validation evidence or a validation run validates the target), 4 Tests (a test plan or test evidence tests the target), 5 Blocks (the source blocks the target without being a direct schedule prerequisite), 6 DerivedFrom (the source is a revision or derivation of the target), 7 BelongsTo (a parent relationship maintained by the owner; set it through a parent node key or a reparent operation)."
+        "description": "Meaning of a directed link between two project structure nodes, as a JSON integer. 0 Contains (parent-child containment maintained by the owner; set it through a parent node key or a reparent operation), 1 DependsOn (a task or scheduling prerequisite: the source depends on the target), 2 Uses (the source consumes, references or needs the target), 3 Validates (validation evidence or a validation run validates the target), 4 Tests (a test plan or test evidence tests the target), 5 Blocks (the source blocks the target without being a direct schedule prerequisite), 6 DerivedFrom (the source is a revision or derivation of the target), 7 BelongsTo (a parent relationship maintained by the owner; set it through a parent node key or a reparent operation), 8 RelatesTo (an undirected visual relationship with no scheduling effect)."
       },
       "ProjectObjectMediaPayload": {
         "required": [
@@ -81731,7 +81960,7 @@
             "description": "Identifier of the link's target node."
           },
           "linkKind": {
-            "description": "Kind of the deleted link, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo.",
+            "description": "Kind of the deleted link, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo.",
             "$ref": "#/components/schemas/ProjectObjectLinkKind"
           },
           "isSystemManaged": {
@@ -82203,7 +82432,7 @@
             "description": "Identifier of the original link's target node."
           },
           "linkKind": {
-            "description": "Meaning of the link, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo.",
+            "description": "Meaning of the link, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo.",
             "$ref": "#/components/schemas/ProjectObjectLinkKind"
           }
         },
@@ -83147,11 +83376,11 @@
           "kind": {
             "allOf": [
               {
-                "description": "Original relationship kind. Values: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo. Return the value from the canonical read unchanged.",
+                "description": "Original relationship kind. Values: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo. Return the value from the canonical read unchanged.",
                 "$ref": "#/components/schemas/ProjectObjectLinkKind"
               }
             ],
-            "description": "Original relationship kind. Values: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo. Return the value from the canonical read unchanged."
+            "description": "Original relationship kind. Values: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo. Return the value from the canonical read unchanged."
           },
           "isUserAuthored": {
             "type": "boolean",
@@ -83166,7 +83395,7 @@
             "format": "uuid"
           }
         },
-        "description": "Directed relationship between project structure nodes, including its persisted occurrence when available."
+        "description": "Relationship between project structure nodes, with its stored endpoints and occurrence identity when available. RelatesTo works in either direction."
       },
       "ProjectStructureLinkChangeResult": {
         "required": [
@@ -83180,7 +83409,7 @@
             "description": "For a removal, true when a matching link was removed and false when none existed. For a creation it is always true, also when the same link already existed."
           },
           "link": {
-            "description": "The link that was requested, echoed back with `isUserAuthored` true.",
+            "description": "The stored link with its original endpoints and `isUserAuthored` true.",
             "$ref": "#/components/schemas/ProjectStructureLinkSummary"
           }
         },
@@ -83202,7 +83431,7 @@
             "description": "Identifier of the node the link points to, as returned in `nodes[].id`; required and different from the source."
           },
           "kind": {
-            "description": "Meaning of the link, as a JSON integer: 0 Contains, 1 DependsOn (default), 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo. Contains and BelongsTo are hierarchy links and cannot be created here; change the parent instead. A Uses link from a canonical task is rejected: attach task resources with the task resource operation.",
+            "description": "Meaning of the link, as a JSON integer: 0 Contains, 1 DependsOn (default), 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo. Contains and BelongsTo are hierarchy links and cannot be created here; change the parent instead. A Uses link from a canonical task is rejected: attach task resources with the task resource operation.",
             "$ref": "#/components/schemas/ProjectObjectLinkKind"
           },
           "leaseToken": {
@@ -83225,7 +83454,7 @@
             "description": "Original link state from a canonical read. Return it unchanged when removing the link; missing or stale state is rejected with HTTP 409."
           }
         },
-        "description": "Directed link between two nodes of one project, to create or remove. The dependency operations always use kind DependsOn and ignore `kind`."
+        "description": "Link between two nodes of one project, to create or remove. Creating RelatesTo in either direction returns the same stored endpoints. The dependency operations always use DependsOn and ignore `kind`."
       },
       "ProjectStructureLinkKindCatalogItem": {
         "required": [
@@ -83236,7 +83465,7 @@
         "type": "object",
         "properties": {
           "kind": {
-            "description": "The link kind, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo.",
+            "description": "The link kind, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo.",
             "$ref": "#/components/schemas/ProjectObjectLinkKind"
           },
           "label": {
@@ -83285,11 +83514,11 @@
           "kind": {
             "allOf": [
               {
-                "description": "Original relationship kind. Values: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo. Return the value from the canonical read unchanged.",
+                "description": "Original relationship kind. Values: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo. Return the value from the canonical read unchanged.",
                 "$ref": "#/components/schemas/ProjectObjectLinkKind"
               }
             ],
-            "description": "Original relationship kind. Values: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo. Return the value from the canonical read unchanged."
+            "description": "Original relationship kind. Values: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo. Return the value from the canonical read unchanged."
           }
         },
         "description": "Original project lifetime and persisted link occurrence required to admit unlinking."
@@ -83312,7 +83541,7 @@
             "description": "Identifier of the node the link points to, as in `nodes[].id`."
           },
           "kind": {
-            "description": "Meaning of the link, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo. For DependsOn the source depends on the target.",
+            "description": "Meaning of the link, as a JSON integer: 0 Contains, 1 DependsOn, 2 Uses, 3 Validates, 4 Tests, 5 Blocks, 6 DerivedFrom, 7 BelongsTo, 8 RelatesTo. For DependsOn the source depends on the target. RelatesTo is undirected.",
             "$ref": "#/components/schemas/ProjectObjectLinkKind"
           },
           "isUserAuthored": {
@@ -83332,7 +83561,7 @@
             "description": "Original link state from a canonical read. Return it unchanged when removing the link; missing or stale state is rejected with HTTP 409."
           }
         },
-        "description": "One directed link between two nodes of a project structure, returned by the structure read when `includeLinks` is true."
+        "description": "One link between two nodes of a project structure, returned by the structure read when `includeLinks` is true."
       },
       "ProjectStructureManagedStorageDisposition": {
         "enum": [
@@ -84793,7 +85022,7 @@
           },
           "status": {
             "type": "string",
-            "description": "Free-text status, for example Draft, Active or Done. Progress and the finished state are derived from words in it (see `progressMode`)."
+            "description": "Free-text status, for example Draft, Active or Done. A status edit also updates the node's displayed progress."
           },
           "notes": {
             "type": [
@@ -84856,7 +85085,7 @@
               "integer",
               "string"
             ],
-            "description": "Progress from 0 through 100, or -1 when it is not tracked. Unless set explicitly, it follows the status: for example 28 for draft, planned, pending or queued, 62 for active, running or blocked, 78 for review or testing, and 100 for done, complete, approved, ready or final.",
+            "description": "Progress from 0 through 100, or -1 when it is not tracked. A newly authored node starts at 0 unless an initial progress was selected. Later status edits set the progress from the status text: for example 0 for draft or planned, 62 for active or running, 78 for review or testing, and 100 for done or complete.",
             "format": "int32"
           },
           "markerIcon": {

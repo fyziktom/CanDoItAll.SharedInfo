@@ -1,5 +1,21 @@
 # Partner API Migration Matrix
 
+## December 3, 2026 process team selection
+
+Existing launch clients continue to use algorithmic matching. Clients that offer team
+reuse can page `/api/processes/launch/previous-teams` with the definition ID and the
+project scope, then pass the selected run ID in `previousTeamRunId`. Expose HR review
+as an explicit operator action. Setting `staffingMode` to `1` on a check can start a
+paid agent execution before launch. Preserve the original selection and caller intent
+through acceptance and recovery. See [process team selection](../../candoitall-api-processes/SKILL.md#choose-a-team-and-review-mode).
+
+Project Structure clients should recognize `RelatesTo` (kind `8`) as an undirected
+relationship and display the progress returned after a status edit. New nodes start
+at zero unless the author selected initial progress. Voice clients using the workspace
+default should read the model in the transcription response. The default is now
+`gpt-transcribe`. See [structure reads](../../candoitall-api-project-structure/SKILL.md#structure-read-source)
+and [transcription](../../candoitall-api-agents/references/voice-api.md#transcription).
+
 ## November 24, 2026 shared definitions and account preferences
 
 Clients that copy an agent, Simple Chat or workflow can now read the publisher's

@@ -64,6 +64,15 @@ launch response, read `/api/processes/launch/intents/{callerIntentId}` under the
 caller, database profile and operator surface. A found admission restores the saved review;
 404 does not prove that an earlier in-flight request cannot finish.
 
+The launch check defaults to algorithmic matching. To reuse an ended run's assignments,
+select its `runId` from `GET /api/processes/launch/previous-teams` under the same
+definition and project lifetime. Carry `previousTeamRunId` and `staffingMode` unchanged
+from check to launch. Explicit HR mode (`1`) can incur a charge during the check and
+requires a nonempty caller intent. Replaying the completed preparation reuses its review.
+On `process.staffing_review_pending`, retry the same input later. A failed HR review
+requires a deliberate new intent for another paid attempt.
+See [team selection and review modes](../../candoitall-api-processes/SKILL.md#choose-a-team-and-review-mode).
+
 For a root run, `POST /api/processes/runs/{runId}/cancellation` accepts no body and requires
 Process read/execute authority plus an enabled recovery worker. It admits a cancellation
 barrier and returns before descendant cleanup. Follow its Location GET after acceptance

@@ -11,6 +11,10 @@ the existing settings/provider configuration instead of forwarding provider keys
 
 ## Transcription
 
+The workspace selects the transcription model. In the December 2026 snapshot,
+blank speech-to-text model settings resolve to `gpt-transcribe`. For the model
+used on a particular request, read `model` in its successful response.
+
 `POST /api/agents/voice/transcriptions` accepts `multipart/form-data` with either
 one `file` or 1–12 repeated `chunks` parts in transcription order. Each chunk must
 be an independently decodable audio file. Arbitrary encoded-stream fragments are

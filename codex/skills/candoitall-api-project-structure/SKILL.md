@@ -90,6 +90,16 @@ HTTP clients should send `CanonicalCurrent` explicitly when they want to make th
 data source unambiguous. In HTTP request bodies `source` is a JSON integer:
 `ContextDefault` is `0`, `InvocationSnapshot` `1` and `CanonicalCurrent` `2`.
 
+Include links when the client needs node relationships. Generic links of kind
+`RelatesTo` (`8`) connect two nodes visually without affecting scheduling.
+Creating the same relation with reversed endpoints returns its existing stored
+endpoints. Preserve the returned occurrence when displaying or removing the link.
+Use `DependsOn` (`1`) for scheduling prerequisites.
+
+Newly authored nodes start at 0% unless an initial progress value was selected.
+Later status edits can update the displayed progress. Read back `progressPercent`
+after the edit to display it.
+
 ## Canonical Tasks
 
 Tasks created with `POST /api/project-structure/projects/{projectId}/tasks` are canonical

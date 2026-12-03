@@ -44,6 +44,7 @@ Missing definitions return 404, while infrastructure failures remain service err
 | Concern | Endpoint |
 | --- | --- |
 | Contract | `GET /api/processes/contract` |
+| Previous teams for a definition | `GET /api/processes/launch/previous-teams` |
 | Launch preflight | `POST /api/processes/launch/check` |
 | Durable launch | `POST /api/processes/launch` |
 | Prepared launch status | `GET /api/processes/launch/{admissionId}` |
@@ -66,12 +67,36 @@ Missing definitions return 404, while infrastructure failures remain service err
 
 Use `POST /api/processes/launch/check` to review a launch. It compiles the selected
 process template, resolves step executors, and returns the launch plan and readiness
-findings. Launch check creates no run and dispatches nothing. Unless readiness blocks it,
+findings. An algorithmic check creates no process run or HR execution. Unless readiness blocks it,
 it saves a durable preparation bound to the caller and returns `observation.admissionId`
 (`stage` `Planned`). The preflight asks every runtime tool provider for an inert tool
 inventory of the step's declared operations; a tool listed there is a discoverable
 capability, not an executable grant, and dispatch composes its own tools from the saved
 execution.
+
+### Choose a team and review mode
+
+1. Start with the process definition ID from `identity.definitionId` in the run catalog
+   or `launchPlan.definitionId` in a previous check. To reuse a team, request
+   `GET /api/processes/launch/previous-teams?definitionId={id}` with Process read
+   access. Supply `projectId` for that project's current lifetime, or omit it for
+   organization runs. Each page contains up to 30 ended runs with assignments.
+   Follow `nextCursor` with the same filters. Use the chosen `teams[].runId` as
+   `previousTeamRunId`. Omit it to use current matches.
+2. Omit `staffingMode` or use `0` for algorithmic matching. Use `1` only when the
+   operator wants the managed HR agent to assess the candidates. **The HR check itself
+   can incur provider charges.** It requires a nonempty `callerIntentId` and, with
+   authorization enabled, both `api.processes.execute` and agent execution permission
+   (`api.agents.execute`). The same modes apply with a previous team. Current
+   readiness still applies to its members.
+3. Inspect `launchPlan.steps` and `readinessFindings`. An HR-reviewed plan also
+   carries `launchPlan.staffingReview` with the reviewer ID, execution run ID and
+   per-step recommendations. HTTP 200 can carry a blocked readiness result.
+4. Accept with the original intent, team and mode. A completed preparation reuses its
+   saved HR decision. For HTTP 409 `process.staffing_review_pending`, retry the same
+   input later. For `process.staffing_review_failed`, obtain the operator's decision before starting
+   a new paid review with a new intent. An unknown mode or a missing HR intent returns
+   HTTP 400. Insufficient execution permission returns HTTP 403.
 
 Use `POST /api/processes/launch` only when a durable run is intended. Request fields:
 
@@ -80,6 +105,8 @@ Use `POST /api/processes/launch` only when a durable run is intended. Request fi
 - `liveRunProfileKey`
 - `projectId`
 - `projectNodeId`
+- `previousTeamRunId`
+- `staffingMode`
 - `requestedBy`
 - `variables`
 - `runReadiness`
@@ -90,8 +117,9 @@ Use `POST /api/processes/launch` only when a durable run is intended. Request fi
 Generate `callerIntentId` once per intended launch and send it unchanged with the check,
 the launch and every retry. A retry must repeat every member except `execute` exactly,
 and a launch retried after its run was accepted must also repeat `execute`; different
-input returns 409 `process.launch_intent_conflict`. Without these identifiers every call
-creates a new preparation, and every launch a new run.
+input returns 409 `process.launch_intent_conflict`. In algorithmic mode, omitting
+both identifiers creates a new preparation for each call and a new run for each
+accepted launch.
 
 `execute: false` avoids enqueuing immediate dispatcher execution but is not a dry run.
 The launch endpoint still creates a durable run when readiness allows launch. The run is
@@ -283,6 +311,7 @@ the project-structure operation result and process readback.
 | `POST` | `/api/processes/launch/check` |
 | `GET` | `/api/processes/launch/decision-contracts` |
 | `GET` | `/api/processes/launch/intents/{callerIntentId}` |
+| `GET` | `/api/processes/launch/previous-teams` |
 | `GET` | `/api/processes/launch/{admissionId}` |
 | `GET` | `/api/processes/live` |
 | `GET` | `/api/processes/runs` |
