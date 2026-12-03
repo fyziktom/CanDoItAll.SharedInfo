@@ -6,23 +6,24 @@ for the API skills. Use the live document when a target host has a different ver
 ## Current snapshot
 
 - [Unmodified OpenAPI bytes](references/candoitall-web.openapi.json) and [provenance](manifest.json).
-- CanDoItAll `development`, clean commit `ce032b45192a1932a087e80261eca156233efd54`.
-- Source tree `ea11bfe7d876bd01759a30f21466a1066f52ccb2`. The manifest records the dependency commits, archive hashes and image digest.
-- The release candidate `ffadce002f6d37bfeca9caa802ed471020510d09` shares the application sources, build inputs and dependency pins of the captured revision.
+- CanDoItAll `development`, clean commit `21b8f49c50e69b21ad286eec2928af8d28447639`.
+- Source tree `f3b940ea0db23a667db4d4c4c22db3dfbe14b6b7`. The manifest records the dependency commits, archive hashes and image digest.
 - All three source contexts are exact Git archives. The maintained Dockerfile build stage
   published with SDK 10.0.403 and runtime 10.0.14.
 - Release LinuxHeadless and WindowsHeadless, Development, synthetic InMemory state, McpToolHost worker policy.
 - API, OpenAPI, Swagger, JWT, user authentication and access management all enabled.
 - Canonical `http://localhost:5032/` inside a network-none container, with no published ports.
-- Both anonymous document routes agree byte for byte on each platform. The canonical capture was taken at `2026-12-03T20:34:06Z`.
+- Both anonymous document routes agree byte for byte on each platform. The canonical capture was taken at `2026-12-03T22:08:06Z`.
 - OpenAPI 3.1.1 contains **342 paths, 386 operations and 1,227 schemas**.
-- The 4,814,300-byte export has SHA-256 `6D01D61FB0144009D0D4269966BF120B29B6238CFDFD7CCC7DE6898BF9DE1F2A`.
+- The 4,814,961-byte export has SHA-256 `4FBDA3FE6C448616B692C5E2EBB9F330F3AD97B54481A34E8ABDD227EBA7511A`.
 
 Since the November 26 snapshot, all 385 earlier operations are present. A new read
 lists previous teams for a process definition and project scope. Launch checks and
 launches now support reusing a previous team and explicitly requesting a managed HR
 review. See [process team selection](../candoitall-api-processes/SKILL.md#choose-a-team-and-review-mode)
-and the [partner migration matrix](references/partner-api-migration.md).
+and the [partner migration matrix](references/partner-api-migration.md). The export
+also describes both previous-team response types and the source step for a cloned
+canvas reference.
 
 The Linux host used an isolated SDK container. The Windows host served the same
 portable Release publication on a separate loopback listener. Comparing the parsed

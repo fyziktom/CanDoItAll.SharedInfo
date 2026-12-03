@@ -69867,9 +69867,11 @@
                 "type": "null"
               },
               {
+                "description": "Opaque key of the source step for a cloned canvas reference. Null when this node has no separate reference owner or the source step cannot be identified.",
                 "$ref": "#/components/schemas/ProcessDefinitionStepKey"
               }
-            ]
+            ],
+            "description": "Opaque key of the source step for a cloned canvas reference. Null when this node has no separate reference owner or the source step cannot be identified."
           }
         },
         "description": "Canvas node representing a step, role, artifact or subprocess boundary; geometry uses canvas coordinates."
@@ -73742,7 +73744,8 @@
             "type": "string",
             "description": "Recorded final disposition of this run."
           }
-        }
+        },
+        "description": "An ended process run whose assigned team can be selected for a new launch of the same definition and scope."
       },
       "ProcessPreviousTeamsApiResponse": {
         "required": [
@@ -73765,7 +73768,8 @@
             ],
             "description": "Continuation cursor to repeat with the same scope and definition, or null on the last page."
           }
-        }
+        },
+        "description": "Page of ended runs with agent assignments for the requested process definition and project scope, ordered from newest to oldest."
       },
       "ProcessProjectionFreshnessApiView": {
         "required": [
