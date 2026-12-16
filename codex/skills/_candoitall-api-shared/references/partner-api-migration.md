@@ -1,5 +1,13 @@
 # Partner API Migration Matrix
 
+## December 16, 2026 account and project reporting
+
+All 386 operations retain their paths and signatures. Clients with closed response
+models should accept the new workforce and recovery fields in account details
+and optional account information on workflow origins. Existing launch requests
+stay unchanged. See [account administration](../../candoitall-api-access/SKILL.md#account-administration)
+and [workflow reporting](../../candoitall-api-workflows/SKILL.md#runtime-dtos).
+
 ## December 3, 2026 process team selection
 
 Existing launch clients continue to use algorithmic matching. Clients that offer team

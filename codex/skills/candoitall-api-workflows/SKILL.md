@@ -199,6 +199,13 @@ envelope). It does not accept internal process-run or assignment lineage fields;
 process launches must originate through the process orchestration boundary that owns that
 lineage.
 
+When a trusted run detail includes `accountAuthority`, keep it in the same
+access boundary as the launch origin. The shared host records that authority
+and rechecks access before using a provider. Never copy it into a start
+request or use a session ID as a credential. For project reports, match both
+`costScope.projectId` and `costScope.lifetimeId`. Leave runs without a cost
+scope unallocated when computing project totals.
+
 `WorkflowRunListApiQuery` fields:
 
 - `workflowId`

@@ -56,6 +56,14 @@ cannot substitute. Ordinary users cannot be promoted through account properties.
 5. Read back the result. Profile, grant, password and enabled-state changes invalidate
    existing sessions. Re-enabling never restores them; a recreated username gets a new GUID.
 
+When linking a CRM person, verify the immutable person ID and the requested
+employee or contractor classification. For an unlinked account, set
+`provisionExternalWorkforce` only when a link is requested. Omit it to preserve
+the existing link. After saving, check `workforcePending` and read the latest
+version before any further changes. Do not duplicate the account while the
+link is pending. Route password recovery for a `federationManaged` account to
+its identity provider.
+
 Perform only the requested account/grant changes. Do not edit private account or registry
 files to work around a denied operation. Workspace settings are a separate business API:
 see [workspace settings](../candoitall-api-workspace-settings/SKILL.md).

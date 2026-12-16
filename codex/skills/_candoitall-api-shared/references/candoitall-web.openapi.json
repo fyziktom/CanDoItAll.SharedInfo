@@ -61288,6 +61288,18 @@
               "type": "string"
             },
             "description": "Explicit ordinary-user capabilities from the catalog; an empty list grants no business access."
+          },
+          "externalWorkforce": {
+            "type": "boolean",
+            "description": "Classifies a newly linked person as an external contractor when true or an internal employee when false."
+          },
+          "existingWorkforcePartyId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Optional existing CRM person to link by immutable identity. The person must match the requested workforce classification.",
+            "format": "uuid"
           }
         },
         "additionalProperties": false,
@@ -61347,6 +61359,30 @@
           "updatedAtUtc": {
             "type": "string",
             "description": "Most recent account mutation instant in UTC.",
+            "format": "date-time"
+          },
+          "workforcePartyId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Immutable identity of the linked CRM person, when provisioned.",
+            "format": "uuid"
+          },
+          "workforcePending": {
+            "type": "boolean",
+            "description": "Whether linking this account to its CRM workforce record is still pending."
+          },
+          "federationManaged": {
+            "type": "boolean",
+            "description": "Whether the configured identity provider manages authentication and recovery for this account."
+          },
+          "recoveryRequestedAtUtc": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "UTC instant of the outstanding local account recovery request, if present.",
             "format": "date-time"
           }
         },
@@ -61443,6 +61479,21 @@
             ],
             "description": "Version returned by the last account read; a stale value returns 409 without writing.",
             "format": "int64"
+          },
+          "provisionExternalWorkforce": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "For an unlinked existing account, true provisions a contractor and false provisions an employee. Omit to retain the current link."
+          },
+          "existingWorkforcePartyId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Optional existing CRM person to link by immutable identity. The person must match the requested workforce classification.",
+            "format": "uuid"
           }
         },
         "additionalProperties": false,
@@ -77125,6 +77176,26 @@
         "pattern": "^pc1:[0-9a-f]{64}(?![\\s\\S])",
         "type": "string",
         "description": "Current opaque caller binding. Retain the original binding with the pending request."
+      },
+      "ProjectCostScope": {
+        "required": [
+          "projectId",
+          "lifetimeId"
+        ],
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Identifier of the project selected for cost reporting.",
+            "format": "uuid"
+          },
+          "lifetimeId": {
+            "type": "string",
+            "description": "Identifier of this project lifetime, so a recreated project does not inherit earlier charges.",
+            "format": "uuid"
+          }
+        },
+        "description": "Identifies the project and its lifetime to which the server attributes execution costs."
       },
       "ProjectDefinitionAcceptedApiResponseOfProjectDefinitionScalarsAcknowledgement": {
         "required": [
@@ -94383,6 +94454,58 @@
         "additionalProperties": false,
         "description": "A personal UI preference patch. Omitted or null fields retain their saved values."
       },
+      "WorkflowAccountAuthority": {
+        "required": [
+          "instanceId",
+          "profileId",
+          "accountId",
+          "sessionId"
+        ],
+        "type": "object",
+        "properties": {
+          "instanceId": {
+            "type": "string",
+            "description": "Shared instance in which the account authorized the launch.",
+            "format": "uuid"
+          },
+          "profileId": {
+            "type": "string",
+            "description": "Database profile containing the authorized definition and its grants.",
+            "format": "uuid"
+          },
+          "accountId": {
+            "type": "string",
+            "description": "Immutable local account identifier of the person who authorized the run.",
+            "format": "uuid"
+          },
+          "sessionId": {
+            "type": "string",
+            "description": "Registry identifier of the session whose current validity the executor checks.",
+            "format": "uuid"
+          },
+          "processDefinitionId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Process definition whose execution grant must also remain effective when a process step launched the workflow.",
+            "format": "uuid"
+          },
+          "costScope": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Project selected for reporting the cost of this workflow run. Omitted when no project was selected.",
+                "$ref": "#/components/schemas/ProjectCostScope"
+              }
+            ],
+            "description": "Project selected for reporting the cost of this workflow run. Omitted when no project was selected."
+          }
+        },
+        "description": "Server-recorded account and session used to recheck permission to execute a shared workflow."
+      },
       "WorkflowAnalyticsSnapshot": {
         "required": [
           "asOfUtc",
@@ -96889,6 +97012,18 @@
               }
             ]
           },
+          "accountAuthority": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Authority recorded by the shared host for a run initiated by a signed-in account. The executor revalidates it before using a provider.",
+                "$ref": "#/components/schemas/WorkflowAccountAuthority"
+              }
+            ],
+            "description": "Authority recorded by the shared host for a run initiated by a signed-in account. The executor revalidates it before using a provider."
+          },
           "structureAuthority": {
             "oneOf": [
               {
@@ -96953,6 +97088,18 @@
                 "$ref": "#/components/schemas/HistoryCaller"
               }
             ]
+          },
+          "accountAuthority": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Authority recorded by the shared host for a run initiated by a signed-in account. The executor revalidates it before using a provider.",
+                "$ref": "#/components/schemas/WorkflowAccountAuthority"
+              }
+            ],
+            "description": "Authority recorded by the shared host for a run initiated by a signed-in account. The executor revalidates it before using a provider."
           },
           "structureAuthority": {
             "oneOf": [
@@ -97022,6 +97169,18 @@
                 "$ref": "#/components/schemas/HistoryCaller"
               }
             ]
+          },
+          "accountAuthority": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Authority recorded by the shared host for a run initiated by a signed-in account. The executor revalidates it before using a provider.",
+                "$ref": "#/components/schemas/WorkflowAccountAuthority"
+              }
+            ],
+            "description": "Authority recorded by the shared host for a run initiated by a signed-in account. The executor revalidates it before using a provider."
           },
           "structureAuthority": {
             "oneOf": [
@@ -97095,6 +97254,18 @@
               }
             ]
           },
+          "accountAuthority": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Authority recorded by the shared host for a run initiated by a signed-in account. The executor revalidates it before using a provider.",
+                "$ref": "#/components/schemas/WorkflowAccountAuthority"
+              }
+            ],
+            "description": "Authority recorded by the shared host for a run initiated by a signed-in account. The executor revalidates it before using a provider."
+          },
           "structureAuthority": {
             "oneOf": [
               {
@@ -97160,6 +97331,18 @@
               }
             ]
           },
+          "accountAuthority": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Authority recorded by the shared host for a run initiated by a signed-in account. The executor revalidates it before using a provider.",
+                "$ref": "#/components/schemas/WorkflowAccountAuthority"
+              }
+            ],
+            "description": "Authority recorded by the shared host for a run initiated by a signed-in account. The executor revalidates it before using a provider."
+          },
           "structureAuthority": {
             "oneOf": [
               {
@@ -97224,6 +97407,18 @@
                 "$ref": "#/components/schemas/HistoryCaller"
               }
             ]
+          },
+          "accountAuthority": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Authority recorded by the shared host for a run initiated by a signed-in account. The executor revalidates it before using a provider.",
+                "$ref": "#/components/schemas/WorkflowAccountAuthority"
+              }
+            ],
+            "description": "Authority recorded by the shared host for a run initiated by a signed-in account. The executor revalidates it before using a provider."
           },
           "structureAuthority": {
             "oneOf": [
@@ -97316,6 +97511,18 @@
                 "$ref": "#/components/schemas/HistoryCaller"
               }
             ]
+          },
+          "accountAuthority": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Authority recorded by the shared host for a run initiated by a signed-in account. The executor revalidates it before using a provider.",
+                "$ref": "#/components/schemas/WorkflowAccountAuthority"
+              }
+            ],
+            "description": "Authority recorded by the shared host for a run initiated by a signed-in account. The executor revalidates it before using a provider."
           },
           "structureAuthority": {
             "oneOf": [
@@ -97410,6 +97617,18 @@
                 "$ref": "#/components/schemas/HistoryCaller"
               }
             ]
+          },
+          "accountAuthority": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Authority recorded by the shared host for a run initiated by a signed-in account. The executor revalidates it before using a provider.",
+                "$ref": "#/components/schemas/WorkflowAccountAuthority"
+              }
+            ],
+            "description": "Authority recorded by the shared host for a run initiated by a signed-in account. The executor revalidates it before using a provider."
           },
           "structureAuthority": {
             "oneOf": [

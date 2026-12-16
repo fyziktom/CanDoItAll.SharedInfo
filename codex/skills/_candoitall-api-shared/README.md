@@ -6,28 +6,19 @@ for the API skills. Use the live document when a target host has a different ver
 ## Current snapshot
 
 - [Unmodified OpenAPI bytes](references/candoitall-web.openapi.json) and [provenance](manifest.json).
-- CanDoItAll `development`, clean commit `21b8f49c50e69b21ad286eec2928af8d28447639`.
-- Source tree `f3b940ea0db23a667db4d4c4c22db3dfbe14b6b7`. The manifest records the dependency commits, archive hashes and image digest.
-- All three source contexts are exact Git archives. The maintained Dockerfile build stage
-  published with SDK 10.0.403 and runtime 10.0.14.
-- Release LinuxHeadless and WindowsHeadless, Development, synthetic InMemory state, McpToolHost worker policy.
-- API, OpenAPI, Swagger, JWT, user authentication and access management all enabled.
+- CanDoItAll `development`, clean commit `97d7c6096c80390cd5c3a993cd64a8a2b09cce5f`.
+- Source tree `84540b4b10dc6da23db8ecd98e17a5ca30e66982`. The manifest records the two dependency revisions, assembly hash and Linux runtime image.
+- SDK 10.0.405 produced a portable Release publication. LinuxHeadless used runtime 10.0.14 and WindowsHeadless used 10.0.16.
+- Development, synthetic InMemory state, McpToolHost worker policy. API, OpenAPI, Swagger, JWT, user authentication and access management were all enabled.
 - Canonical `http://localhost:5032/` inside a network-none container, with no published ports.
-- Both anonymous document routes agree byte for byte on each platform. The canonical capture was taken at `2026-12-03T22:08:06Z`.
-- OpenAPI 3.1.1 contains **342 paths, 386 operations and 1,227 schemas**.
-- The 4,814,961-byte export has SHA-256 `4FBDA3FE6C448616B692C5E2EBB9F330F3AD97B54481A34E8ABDD227EBA7511A`.
+- Both anonymous document routes agreed byte for byte per host at `2026-12-16T23:25:51Z`. Only the `servers` array differed across hosts.
+- OpenAPI 3.1.1 contains **342 paths, 386 operations and 1,229 schemas**.
+- The 4,824,306-byte export has SHA-256 `7F213D0E9F4E3EA758A240996993865DE18E08C4D1BBC238A8EF17D92E7D1B93`.
 
-Since the November 26 snapshot, all 385 earlier operations are present. A new read
-lists previous teams for a process definition and project scope. Launch checks and
-launches now support reusing a previous team and explicitly requesting a managed HR
-review. See [process team selection](../candoitall-api-processes/SKILL.md#choose-a-team-and-review-mode)
-and the [partner migration matrix](references/partner-api-migration.md). The export
-also describes both previous-team response types and the source step for a cloned
-canvas reference.
-
-The Linux host used an isolated SDK container. The Windows host served the same
-portable Release publication on a separate loopback listener. Comparing the parsed
-documents found one difference, the `servers` array containing each host's URL.
+All December 3 paths and operations are unchanged. Account requests and details now
+describe workforce linkage, recovery and federation. Workflow origins can include the
+account authority and the project lifetime used for cost reporting. See the
+[partner migration matrix](references/partner-api-migration.md) for client guidance.
 
 The validator checks 25 route families and all 17 documented operation sets
 against the export and skill appendices. The snapshot includes Development
