@@ -126,8 +126,8 @@ Application-owned images must:
 .NET images must follow the SDK and runtime versions in the
 [.NET repository standard](dotnet.md). Pin build stages to the full SDK feature-band
 version and pin runtime stages separately to the corresponding servicing runtime version;
-an SDK tag such as `10.0.403` is not a valid substitute for an ASP.NET/runtime tag such as
-`10.0.14`.
+an SDK tag such as `11.0.101` is not a valid substitute for an ASP.NET/runtime tag such as
+`11.0.1`.
 
 Do not pass build credentials through Dockerfile `ARG` or `ENV`. Use BuildKit secret or
 SSH mounts. Use cache mounts for package caches where they materially reduce build time.
