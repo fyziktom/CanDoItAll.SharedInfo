@@ -62,6 +62,10 @@ defaults, use [`candoitall-api-workspace-settings`](skills/candoitall-api-worksp
 Both require `_candoitall-api-shared`; all API skills share its
 [access and capability reference](skills/_candoitall-api-shared/references/access-and-authentication.md).
 
+For a two-instance rollout, project handoff and verification of earlier model costs,
+install [`candoitall-local-to-team`](skills/candoitall-local-to-team/SKILL.md).
+Its checklist includes a synthetic inspection plan and negative access checks.
+
 For shared-provider catalog discovery and compatible inference, install
 `candoitall-api-shared-providers` with `_candoitall-api-shared`.
 

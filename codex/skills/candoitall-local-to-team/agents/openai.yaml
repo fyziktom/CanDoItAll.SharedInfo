@@ -1,0 +1,4 @@
+interface:
+  display_name: "CanDoItAll local to team"
+  short_description: "Rehearse two hosts, reviewed transfers and cost matching"
+  default_prompt: "Use $candoitall-local-to-team to check both workspaces, rehearse a synthetic transfer and verify destination access and costs."

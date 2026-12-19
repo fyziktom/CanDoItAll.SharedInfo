@@ -5,7 +5,10 @@ description: Read CanDoItAll shared-provider catalogs and invoke published model
 
 # CanDoItAll Shared Providers API
 
+For transfer tickets and attribution of prior project spend, see [local to team](../candoitall-local-to-team/SKILL.md).
+
 Use this skill for catalog discovery and inference against a CanDoItAll publisher.
+A Shared workspace exposes these five routes only with `WebHost__Collaboration__EnableSharedProviderApi=true` on supporting builds. Require HTTPS, API authorization and explicit provider scopes. Confirm the deployed routes with the operator. Shared hosting can hide the OpenAPI document. A 404 on the catalog can mean publication endpoints are disabled.
 Source registration, imports, publication administration and request-history management
 remain application/UI operations; do not invent remote administration routes.
 
