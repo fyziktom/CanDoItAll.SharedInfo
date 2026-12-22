@@ -11,16 +11,24 @@ The product owns [deployment configuration and password provisioning](https://gi
 | --- | --- |
 | `Api:Enabled=false` | Main API is absent. Separately mapped runtime, Project Structure and file routes retain their own switches and policies. |
 | Main API on, JWT off, user authentication and management off | Trusted open business API; no account isolation or HTTP administration. |
-| `Api:Authorization:Enabled=true`, user authentication off | Machine/legacy business access. Login, self-session and HTTP management routes are absent. |
+| `Api:Authorization:Enabled=true`, user authentication off | Machine/legacy business access. Login, self-session and account management routes are absent. |
 | `Api:UserAuthentication:Enabled=true` | Login, current identity, logout and personal UI preferences are mapped. Main API, JWT, a valid configured administrator hash and valid session lifetime are required. |
 | `Api:AccessManagement:Enabled=true` | Account, capability-catalog and token administration are mapped; user authentication must also be enabled. A registered configured-administrator session is required. |
+| Main API and JWT on | `/api/prompt-firewall` is mapped but closed by default. A temporary window and separate authority are required. |
 | `Api:OpenApiEnabled=true` | Both `/openapi/v1.json` and `/swagger/v1/swagger.json` are anonymous, even with JWT enabled. |
 | `Api:SwaggerUiEnabled=true` and OpenAPI enabled | `/swagger` loads anonymously. Disabling Swagger UI leaves the documents available; disabling OpenAPI disables both documents and UI. |
 
 JWT, user authentication and HTTP management are separate settings. Invalid combinations
-fail startup; a missing signing key or administrator hash never opens access. A disabled
-HTTP surface returns 404. Settings → API access is an in-process operator surface and
-must be protected separately from HTTP API access.
+fail startup; a missing signing key or administrator hash never opens access. Unmapped
+routes return 404. A closed firewall management window can return 403.
+Settings → API access is an in-process operator surface and must be protected
+separately from HTTP API access.
+
+Check `promptFirewallManagementEnabled` and `promptFirewallManagementUntilUtc` in
+`GET /api/access/status` before accessing firewall policy, simulations, training
+or inspection history. See the [prompt firewall skill](../../candoitall-api-prompt-firewall/SKILL.md)
+for setup and closure. A management grant cannot open this window or administer
+accounts. Closing the window leaves the runtime policy active if previously enabled.
 
 ## Obtain and use the correct credential
 
@@ -73,7 +81,9 @@ capabilities are independent; requesting execution does not grant read access.
 | Voice transcription and speech | `api.agents.execute` (or compatible `api`); read/write alone is insufficient. Agent-selected speech also enforces that agent's voice permission. |
 | Workflows | `api.workflows.read`, `api.workflows.write`, `api.workflows.execute`; durable external responses and response-operation reads require exact `api.workflows.respond` |
 | Processes | `api.processes.read`, `api.processes.write`, `api.processes.execute`; launch/check, launch, dispatch, cancel and rework use execute |
-| Prompt Gallery | `api.prompts.read`, `api.prompts.write` |
+| Prompt Gallery | `api.prompts.read`, `api.prompts.write`. Private suite mutations require both. Provider experiments also require `api.llm-chats.execute`. |
+| Prompt firewall management | Open management window plus a registered administrator session or registered machine token explicitly granted `api.prompt-firewall.manage`. Ordinary user accounts cannot receive this grant. |
+| Direct decisions | `api.llm-chats.execute` |
 | CRM/HR | `api.crm-hr.read`, `api.crm-hr.write` |
 | Plugins | `api.plugins.read`, `api.plugins.write` |
 | Workspace settings | `api.settings.workspace.read`, `api.settings.workspace.write` |

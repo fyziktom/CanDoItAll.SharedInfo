@@ -24,6 +24,12 @@ a GUID or a display name. These are current catalog/editor projections, not dura
 run snapshots. Search is bounded to 256 characters; use the documented scope enum.
 Missing definitions return 404, while infrastructure failures remain service errors.
 
+For a definition with a pure model decision step, supply the intended text
+in the `DecisionInput` launch variable. The saved step pins its question, target,
+protocol, thresholds and three outcome keys. Keep unrelated data out of this value.
+Review the target and potential transfer or charges before executing the process.
+A prompt firewall rule may apply at launch or again to the individual step.
+
 ## Contract Source
 
 - Use the shared

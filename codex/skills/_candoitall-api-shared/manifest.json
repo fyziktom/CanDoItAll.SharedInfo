@@ -2,30 +2,30 @@
   "schemaVersion": 1,
   "source": {
     "repository": "CanDoItAll",
-    "branch": "development",
-    "commit": "97d7c6096c80390cd5c3a993cd64a8a2b09cce5f",
-    "tree": "84540b4b10dc6da23db8ecd98e17a5ca30e66982",
+    "commit": "a88452be4abe6025b681a2138dc24c078864dd16",
+    "tree": "657c4c6fd19312dd861ac2b307a0b21899c2647f",
     "workingTreeClean": true,
-    "webProject": "src/App/CanDoItAll.Web/CanDoItAll.Web.csproj",
-    "environment": "Development",
-    "generatedUtc": "2026-12-16T23:25:51Z",
-    "runtimeDocumentPaths": [
-      "/openapi/v1.json",
-      "/swagger/v1/swagger.json"
-    ],
+    "branch": "codex/prompt-firewall-api",
     "dependencies": [
       {
         "repository": "CanDoItAll.Components",
-        "commit": "5d465bff19cd848a0da885c00d0d4adf131bd60b",
-        "tree": "f1170c01d88f3f4b67e875bead73be86a9d77cdb",
+        "commit": "612a0d332b9dc212c807aeb33baf2ac943554535",
+        "tree": "14aa233c1189caced62275c005c8af40f5bfd92f",
         "workingTreeClean": true
       },
       {
         "repository": "CanDoItAll.FileTools",
-        "commit": "4786d12c4557ce73d02699315ad0b419c604e535",
-        "tree": "39263f075a1586913bb339a78e875c5e7ef4aeda",
+        "commit": "fd03a1d8d7d1875278cbc541afcfe21d98b9cffc",
+        "tree": "be8fe7d4a48d7fe2f7df74e4f3d55a965d60064e",
         "workingTreeClean": true
       }
+    ],
+    "webProject": "src/App/CanDoItAll.Web/CanDoItAll.Web.csproj",
+    "environment": "Development",
+    "generatedUtc": "2026-12-22T19:47:25Z",
+    "runtimeDocumentPaths": [
+      "/openapi/v1.json",
+      "/swagger/v1/swagger.json"
     ],
     "apiConfiguration": {
       "Api:Enabled": true,
@@ -35,92 +35,38 @@
       "Api:UserAuthentication:Enabled": true,
       "Api:AccessManagement:Enabled": true
     },
-    "captureNote": "Portable Release publication built from clean development and the two pinned sibling checkouts. The runtime image supplied the Linux runtime only. The entire app directory was mounted from that publication. LinuxHeadless ran in a network-none container with no published ports. WindowsHeadless ran on a private loopback listener with the same publication. Both hosts used isolated InMemory state and all six API exposure flags. Each host returned identical bytes on both anonymous document routes. Only the servers array differed between hosts.",
-    "image": "ghcr.io/fyziktom/candoitall:sha-f815d23c42cc0b593703fcc4613aa280fea7b240",
-    "imageId": "sha256:baf944916e83abbf6d1f09f84d51c4d214154c726fd8b8d45caa97da3b354db1",
-    "verifiedVoiceDeployment": {
-      "url": "http://localhost:5532/",
-      "openApiSha256": "C05F005AF01061B3C2DAFF62D608FA6C4066289B02ECBEC4999AA2B52AD8A065",
-      "syntheticTtsAndSttPassed": true,
-      "sourceCommit": "a59e3af7dcba28b7c0bf4a7450898d468a7d6fc3"
-    },
-    "verifiedIdentityDeployment": {
-      "url": "http://localhost:5532/",
-      "openApiSha256": "62817CE53285C381BCB7B0979A6905131C7F8DE59DCBF57E1258DFAF68CE0698",
-      "checksPassed": 13,
-      "syntheticProbeDeleted": true,
-      "sourceCommit": "e09d18f9a99186740095fdf2817b0bc12464f07c"
-    },
-    "verifiedInitialScheduleDeployment": {
-      "url": "http://localhost:5532/",
-      "sourceCommit": "4dcf8291435aeda470ca11cb800c276d0576bfde",
-      "openApiSha256": "5648CF3BEA38EFF3E41DFCDE1E1F5DB26DCEBEEACA5970E243841990C8F0925B",
-      "sameTaskIds": true,
-      "scheduledTaskCount": 7,
-      "unitTestsPassed": 19,
-      "httpIntegrationTestsPassed": 23
-    },
-    "verifiedImportIdentityDeployment": {
-      "url": "http://localhost:5532/",
-      "sourceCommit": "b886b4ef96e9f2653525352cc2232b0af28342e6",
-      "openApiSha256": "3C0588CA6E2E2B4F0F42D68FA900311B66786509A9DE377FBD3B278AF67A872A",
-      "tasksWithPersistentSourceIdentity": 58,
-      "cleanNotes": true,
-      "duplicateRejectedBeforeWrites": true,
-      "functionalValidationCommit": "fe1806e616f6e031f898daaa96b8e06552c2a1f2",
-      "unitTestsPassed": 14,
-      "httpAndImportIntegrationTestsPassed": 35
-    },
-    "historicalCrossPlatformComparison": {
-      "runtimeProfile": "WindowsHeadless",
-      "captureUrl": "http://localhost:5542/",
-      "sha256": "2FC9353FC11559CD062E4E99E97FD39C6DF7C11C15C1430E07242E341032927E",
-      "allowedDifferences": [
-        "servers"
-      ],
-      "passed": true,
-      "sourceCommit": "b886b4ef96e9f2653525352cc2232b0af28342e6"
-    },
-    "verifiedDocumentStagingDeployment": {
-      "url": "http://localhost:5532/",
-      "sourceCommit": "16eb94433945e20259ad3cfc3d57751224a8f548",
-      "pdfWorkflowRunId": "24f79ab2-8159-4c46-ae6f-40d6c1d92e28",
-      "succeeded": true,
-      "previewTruncated": false,
-      "unitTestsPassed": 10,
-      "httpIntegrationTestsPassed": 6,
-      "converterTestsPassed": 9,
-      "note": "PDF upload and document.to-markdown succeeded in the read-only Linux deployment. Subsequent internal whitespace and transaction improvements do not change this captured HTTP contract."
-    },
+    "captureNote": "Portable Release publication from clean checkouts of the product and its two pinned source dependencies. The Linux runtime image served that publication over a network-none loopback with no published ports. Windows used a separate loopback address. Both hosts used private InMemory state, McpToolHost worker policy, synthetic authentication, loopback HTTP and all six API exposure flags. The prompt firewall management window was closed. Swagger and OpenAPI bytes matched on each host. Only the servers array differed across hosts.",
+    "image": "mcr.microsoft.com/dotnet/aspnet:11.0",
+    "imageId": "sha256:ec42ae2b180bd5ac1bb71d9aa746edacde13428a75ebc4d859917742a63edc30",
     "runtimeProfile": "LinuxHeadless",
     "configuration": "Release",
     "buildTarget": "dotnet publish -c Release -p:UseAppHost=false -p:UseLocalCanDoItAllLibraries=true",
-    "sdkVersion": "10.0.405",
-    "runtimeVersion": "10.0.14",
+    "sdkVersion": "11.0.101",
+    "runtimeVersion": "11.0.1",
+    "webAssemblySha256": "12D67D00086DFD5047B151B73C46D5F0734010D254BE156EF99D724B550072A6",
     "crossPlatformComparison": {
       "runtimeProfile": "WindowsHeadless",
-      "captureUrl": "http://127.0.0.1:54643/",
-      "sha256": "9CBEDF4278E97540B471A0FF323C2ECD2A00A3C5B606889B7497B36B5C18E1E3",
+      "captureUrl": "http://127.0.0.1:61921",
+      "sha256": "B02F898D3020F952FA9F3CEFD2CDA0BF3862A7130E5EA9AD41B075F993C3AF7B",
       "allowedDifferences": [
         "servers"
       ],
       "passed": true,
-      "sourceCommit": "97d7c6096c80390cd5c3a993cd64a8a2b09cce5f",
-      "runtimeVersion": "10.0.16"
-    },
-    "webAssemblySha256": "6600AA0838EC2403C8F682E41DD63FB30D7A605471A685FD6A12653BF1EEF35C"
+      "sourceCommit": "a88452be4abe6025b681a2138dc24c078864dd16",
+      "runtimeVersion": "11.0.1"
+    }
   },
   "artifact": {
     "file": "references/candoitall-web.openapi.json",
-    "sha256": "7F213D0E9F4E3EA758A240996993865DE18E08C4D1BBC238A8EF17D92E7D1B93",
-    "openapiVersion": "3.1.1",
+    "sha256": "5200AB26FCA62F69C64C4AB20F8685D83A69AC7B44BE8B99F3F9913303BEF6B0",
+    "openapiVersion": "3.2.0",
     "documentTitle": "CanDoItAll.Web | v1",
     "documentVersion": "1.0.0",
-    "serverUrl": "http://localhost:5032/",
-    "pathCount": 342,
-    "operationCount": 386,
-    "schemaCount": 1229,
-    "byteCount": 4824306
+    "serverUrl": "http://localhost:5032",
+    "pathCount": 360,
+    "operationCount": 408,
+    "schemaCount": 1297,
+    "byteCount": 4989995
   },
   "routeFamilies": [
     {
@@ -147,6 +93,11 @@
       "prefix": "/api/crm-hr",
       "pathCount": 16,
       "operationCount": 21
+    },
+    {
+      "prefix": "/api/decisions",
+      "pathCount": 1,
+      "operationCount": 1
     },
     {
       "prefix": "/api/llm-chat-operations",
@@ -189,9 +140,14 @@
       "operationCount": 23
     },
     {
+      "prefix": "/api/prompt-firewall",
+      "pathCount": 5,
+      "operationCount": 7
+    },
+    {
       "prefix": "/api/prompt-gallery",
-      "pathCount": 10,
-      "operationCount": 11
+      "pathCount": 22,
+      "operationCount": 25
     },
     {
       "prefix": "/api/runtime",
@@ -1928,6 +1884,195 @@
           "operationId": "GetRemoteWorkflowTemplate"
         }
       ]
+    },
+    {
+      "name": "Decision Inference API",
+      "prefix": "/api/decisions",
+      "skillFile": "../candoitall-api-llm-chats/SKILL.md",
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/api/decisions",
+          "operationId": "InvokeDecision"
+        }
+      ],
+      "routeAppendix": "api-docs-skills-parity:decision-routes"
+    },
+    {
+      "name": "Prompt Firewall API",
+      "prefix": "/api/prompt-firewall",
+      "skillFile": "../candoitall-api-prompt-firewall/SKILL.md",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/api/prompt-firewall",
+          "operationId": "GetPromptPolicy"
+        },
+        {
+          "method": "POST",
+          "path": "/api/prompt-firewall",
+          "operationId": "PublishPromptPolicy"
+        },
+        {
+          "method": "GET",
+          "path": "/api/prompt-firewall/history",
+          "operationId": "ListPromptPolicies"
+        },
+        {
+          "method": "GET",
+          "path": "/api/prompt-firewall/observations",
+          "operationId": "ListPromptInspections"
+        },
+        {
+          "method": "POST",
+          "path": "/api/prompt-firewall/simulate",
+          "operationId": "SimulatePromptPolicy"
+        },
+        {
+          "method": "POST",
+          "path": "/api/prompt-firewall/classifiers",
+          "operationId": "TrainPromptClassifier"
+        },
+        {
+          "method": "GET",
+          "path": "/api/prompt-firewall/classifiers",
+          "operationId": "ListPromptClassifiers"
+        }
+      ],
+      "routeAppendix": "api-docs-skills-parity:routes"
+    },
+    {
+      "name": "Prompt Gallery API",
+      "prefix": "/api/prompt-gallery",
+      "skillFile": "../candoitall-api-prompt-gallery/SKILL.md",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/api/prompt-gallery/items",
+          "operationId": "SearchPromptGalleryItems"
+        },
+        {
+          "method": "POST",
+          "path": "/api/prompt-gallery/items",
+          "operationId": "SavePromptGalleryDraft"
+        },
+        {
+          "method": "GET",
+          "path": "/api/prompt-gallery/items/{promptId}",
+          "operationId": "GetPromptGalleryItem"
+        },
+        {
+          "method": "POST",
+          "path": "/api/prompt-gallery/items/{promptId}/versions",
+          "operationId": "CreatePromptGalleryVersion"
+        },
+        {
+          "method": "GET",
+          "path": "/api/prompt-gallery/items/{promptId}/versions/{versionId}",
+          "operationId": "GetPromptGalleryVersion"
+        },
+        {
+          "method": "POST",
+          "path": "/api/prompt-gallery/items/{promptId}/archive",
+          "operationId": "ArchivePromptGalleryItem"
+        },
+        {
+          "method": "POST",
+          "path": "/api/prompt-gallery/items/{promptId}/favorite",
+          "operationId": "SetPromptGalleryFavorite"
+        },
+        {
+          "method": "POST",
+          "path": "/api/prompt-gallery/compatibility/evaluate",
+          "operationId": "EvaluatePromptGalleryCompatibility"
+        },
+        {
+          "method": "POST",
+          "path": "/api/prompt-gallery/warning-suppressions",
+          "operationId": "SetPromptGalleryWarningSuppression"
+        },
+        {
+          "method": "GET",
+          "path": "/api/prompt-gallery/projection",
+          "operationId": "GetPromptGalleryProjectionStatus"
+        },
+        {
+          "method": "POST",
+          "path": "/api/prompt-gallery/projection/rebuild",
+          "operationId": "RebuildPromptGalleryProjection"
+        },
+        {
+          "method": "GET",
+          "path": "/api/prompt-gallery/history",
+          "operationId": "GetPromptGalleryHistory"
+        },
+        {
+          "method": "GET",
+          "path": "/api/prompt-gallery/test-suites/{suiteId}/history",
+          "operationId": "GetPromptSuiteHistory"
+        },
+        {
+          "method": "GET",
+          "path": "/api/prompt-gallery/test-suites/experiments/targets",
+          "operationId": "ListPromptExperimentTargets"
+        },
+        {
+          "method": "GET",
+          "path": "/api/prompt-gallery/test-suites/experiments",
+          "operationId": "ListPromptExperiments"
+        },
+        {
+          "method": "POST",
+          "path": "/api/prompt-gallery/test-suites/experiments",
+          "operationId": "PlanPromptExperiment"
+        },
+        {
+          "method": "GET",
+          "path": "/api/prompt-gallery/test-suites/experiments/{runId}",
+          "operationId": "GetPromptExperiment"
+        },
+        {
+          "method": "POST",
+          "path": "/api/prompt-gallery/test-suites/experiments/advance",
+          "operationId": "AdvancePromptExperiment"
+        },
+        {
+          "method": "POST",
+          "path": "/api/prompt-gallery/test-suites/experiments/review",
+          "operationId": "ReviewPromptExperiment"
+        },
+        {
+          "method": "POST",
+          "path": "/api/prompt-gallery/test-suites/experiments/{runId}/cancel",
+          "operationId": "CancelPromptExperiment"
+        },
+        {
+          "method": "GET",
+          "path": "/api/prompt-gallery/test-suites",
+          "operationId": "ListPromptTestSuites"
+        },
+        {
+          "method": "POST",
+          "path": "/api/prompt-gallery/test-suites",
+          "operationId": "SavePromptTestSuite"
+        },
+        {
+          "method": "GET",
+          "path": "/api/prompt-gallery/test-suites/{suiteId}",
+          "operationId": "GetPromptTestSuite"
+        },
+        {
+          "method": "POST",
+          "path": "/api/prompt-gallery/test-suites/{suiteId}/versions",
+          "operationId": "PublishPromptTestSuite"
+        },
+        {
+          "method": "POST",
+          "path": "/api/prompt-gallery/test-suites/{suiteId}/versions/{version}/grade",
+          "operationId": "GradePromptTestSuite"
+        }
+      ],
+      "routeAppendix": "api-docs-skills-parity:routes"
     }
   ]
 }

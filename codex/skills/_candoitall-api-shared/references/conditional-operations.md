@@ -1,10 +1,24 @@
 # Conditional operations and recovery
 
-The November 2026 snapshot adds the operations below. Read their generated request,
-response and error schemas before constructing a command. Keep owner-issued originals,
-dataset/caller bindings, revisions and complete operation identities unchanged. They
-are concurrency preconditions, not permission grants. Preserve decimal-string revisions
-as strings; never round them through a JavaScript number.
+Read the generated request, response and error schemas before constructing a command.
+Keep owner-issued originals, dataset/caller bindings, revisions and complete operation
+identities unchanged. Concurrency preconditions never grant permission. Preserve
+decimal-string revisions as strings to avoid rounding in JavaScript.
+
+## Prompt firewall and experiments
+
+Check `GET /api/access/status` before using the
+[prompt firewall API](../../candoitall-api-prompt-firewall/SKILL.md).
+A disabled management window blocks even policy reads. Never try to open it
+through the API. Simulate the full draft first. Publish with the revision read
+from the owning host. A stale revision returns 409. After a timeout, check the
+current policy and history before proposing another change. Ask the administrator
+to close the window when finished and verify closure separately from enforcement.
+
+[Private suites and experiments](../../candoitall-api-prompt-gallery/SKILL.md)
+use their owner's permissions independently of this management window. Preserve
+the suite revision, publication version and run ID. Read the run after an
+interruption before advancing or retrying work that may incur provider charges.
 
 ## Project definitions and lifecycle
 

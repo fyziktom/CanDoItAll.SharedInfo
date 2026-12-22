@@ -1,11 +1,11 @@
 ---
 name: candoitall-api-llm-chats
-description: Use for CanDoItAll Simple Chat definitions, shared chat templates, conversations, durable turns, replayable SSE, cancellation, or recovery through the HTTP API.
+description: Use for CanDoItAll direct decision inference, decision presets, Simple Chat definitions, shared chat templates, conversations, durable turns, replayable SSE, cancellation, or recovery through the HTTP API.
 ---
 
 # CanDoItAll LLM Chats API
 
-Use this skill for provider-neutral ordinary conversations. Simple Chats share provider/model
+Use this skill for direct decisions and provider-neutral conversations. Simple Chats share provider/model
 infrastructure and usage accounting with AgentFramework, but they do not create agents, agent chat
 sessions, tools, skills, MCP access, memory, or governed agent execution runs.
 
@@ -28,10 +28,46 @@ Use the route family for the requested operation.
 
 | Base path | Responsibility |
 | --- | --- |
+| `/api/decisions` | Single decision invocation over explicit input and questions |
 | `/api/llm-chats` | Definition catalog, provider/model options, lifecycle, and conversation creation |
 | `/api/shared-simple-chats/v1/templates` | Explicitly shared draft or active definitions, their system instructions and avatar previews |
 | `/api/llm-conversations` | Conversation paging, transcript reads, rename/archive, turn admission, and exact active-turn recovery |
 | `/api/llm-chat-operations` | Durable turn status, replayable events, cancellation, and evidence-based reconciliation |
+
+## Direct decisions
+
+Use `POST /api/decisions` for a one-off evaluation with `api.llm-chats.execute`.
+Use `GET /api/llm-chats/provider-options` with read access to discover approved
+`decisions` targets. Copy an exact `providerProfileId`, `model` and `protocol`.
+A model name alone does not establish eligibility. The wire protocols are
+Ollama (0), OpenAI (1) and schema-constrained StructuredChat (2).
+
+Send `target`, nonblank `input` of at most 32768 characters, optional
+`instructions` and 1 to 64 `questions` with unique `id` and nonblank `text`.
+By default only verified local targets are eligible. Use `allowExternal: true`
+only with authorization to transfer this data and accept applicable charges.
+
+| Question kind | Request | Result |
+| --- | --- | --- |
+| Predicate (0) | Omit options. Supply both `trueCriteria` and `falseCriteria` or neither. | `probability` of true from 0 to 1 |
+| Choice (1) | Supply 2 to 26 options with unique IDs and descriptions. | `choice` option ID |
+| Score (2) | Supply 2 to 10 ordered levels as options. | `score` on a zero-based scale |
+
+Check the target's supported question types. Read answers by question ID.
+No substitute protocol is tried. Check usage and cost when returned. A new request
+can incur a second charge. After an interruption or 503, reconcile any available
+provider history before retrying. A 422 can be a prompt policy refusal or provider
+refusal. Check the error code before acting. Do not bypass an active policy.
+
+## Decision presets
+
+To keep a reusable predicate, set `decision` on a Simple Chat definition with
+the approved target's `protocol` and a `threshold` from 0 through 1. Supply
+the nonblank question in `systemPrompt`. Omit temperature, output-token and
+thinking overrides, response schemas and custom model parameters. Each turn
+assesses just the new text with that question. Attachments are unsupported.
+A probability at or above the threshold gives Yes, otherwise No. Preserve
+`decision` on full replacements when the preset should remain active.
 
 ## Definition Workflow
 
@@ -178,6 +214,16 @@ provider exceptions, internal request fingerprints, or server filesystem paths.
   is not execution proof.
 - For cancellation or recovery, verify the durable operation and the conversation's active-turn state.
 - Use the live OpenAPI document for exact schemas, declared status codes, and enum values.
+
+## Decision route appendix
+
+<!-- api-docs-skills-parity:decision-routes:start -->
+
+| Method | Route |
+| --- | --- |
+| `POST` | `/api/decisions` |
+
+<!-- api-docs-skills-parity:decision-routes:end -->
 
 ## Definition Route Appendix
 

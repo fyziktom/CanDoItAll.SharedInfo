@@ -1,6 +1,6 @@
 ---
 name: candoitall-api-prompt-gallery
-description: Use when searching, reading, creating, versioning, archiving, checking compatibility, managing warning suppressions, or rebuilding the search projection for canonical CanDoItAll prompt items through the HTTP API.
+description: Use for CanDoItAll Prompt Gallery items and versions, prompt change history, private test suites, evaluation experiments, grading, batch execution and budgets through the HTTP API.
 ---
 
 # CanDoItAll Prompt Gallery API
@@ -56,6 +56,71 @@ Operate the canonical prompt and prompt-part library through the CanDoItAll web 
 - `source` and `templateTokens` are read-only here. The packaged-catalog import sets them, and
   the HTTP draft save neither accepts nor changes them.
 
+## Review change history
+
+Read `GET /api/prompt-gallery/history` with both read and write access. Supply
+`promptId` for one item or omit it to inspect all library changes. For an owned
+private suite, use `GET /api/prompt-gallery/test-suites/{suiteId}/history` with
+read access. Page both with `offset` in steps of 25. Records contain actor, time
+and digests. To inspect content read the relevant item or private publication.
+
+## Private suites
+
+Use `/api/prompt-gallery/test-suites` as the base. Reads require
+`api.prompts.read`. Writes require both `api.prompts.read` and `api.prompts.write`.
+Suites belong to a specific identity in the workspace. A missing or inaccessible
+suite can produce 404. Publishing keeps the suite private.
+
+1. List with GET using `offset` and `limit` (maximum 100). Read `/{suiteId}`
+   for the draft or add `?version=N` for one immutable publication. The returned
+   `summary.revision` always describes the current draft.
+2. POST a new caller-generated `suiteId`, `expectedRevision: 0` and
+   `content` containing a title and 1 to 1000 ordered cases. Each case needs
+   a distinct `caseId`, input and up to 64 answer alternatives. Use an empty
+   `answers` array to observe responses without grading. An optional published
+   FullPrompt version must match the exact input.
+3. Keep variants of a family within one partition. Set `partition` explicitly
+   for Test (0), Calibration (1) or Training (2). A case can have one immutable
+   attachment with `mediaType` and Base64 `data` (UTF-8 text/plain, image/png
+   or image/jpeg). Limit files to 1 MiB each and 3 MiB per suite.
+4. To replace a draft, POST its current revision as `expectedRevision` and the
+   complete desired content. POST `/{suiteId}/versions` with the same suite ID
+   and current expected revision to publish. On 409 or a lost response reread
+   the draft and latest version. Do not assume the first attempt failed.
+5. POST supplied responses to `/{suiteId}/versions/{version}/grade` for offline
+   scoring. Omitted cases stay missing, empty strings count as submitted.
+   Grading invokes no model and stores no responses.
+
+## Private experiments
+
+Use `/api/prompt-gallery/test-suites/experiments`. Provider calls also need
+`api.llm-chats.execute`. Review data transfer and cost before advancing a run.
+
+1. GET `/targets` and pin each approved target with its fingerprint.
+   Check attachment support, text limits, available batch methods and prices.
+   Supply a predicate for decision targets, optional system instructions for
+   chat and no instruction for built-in detectors.
+2. POST a plan with a new `runId`, `suiteId`, published `version`, ordered
+   `caseIds`, one to four `candidates`, `repeats` (1–10), `parallelism` (1–4)
+   and up to 1000 total positions. Planning stores positions without calling
+   models. Recover an uncertain creation by reading the same run ID.
+3. Check `mode` and `budgetUsd`. Modes are Managed (0), LocalBatch (1) and
+   OpenAiBatch (2). Zero budget requires free work. Remote batches need a
+   budget. Unknown costs retain reservations. Preserve the price revision.
+4. POST `/advance` with `runId`, `maximumCalls` and `confirmTransferAndCost`.
+   Confirm only authorized transfers and charges. The limit is 16 managed calls
+   or 128 local or remote positions. Submit a remote batch as a whole once.
+   Poll through advance without renewed transfer consent. After interruption,
+   GET `/{runId}` before taking further action. Do not recreate uncertain calls.
+5. Read `/{runId}?threshold=0.7` for an unsaved rescore without inference.
+   POST `/review` with the current revision, operation ID, grade and reason to
+   change a review. Forbidden matches retain precedence. POST `/{runId}/cancel`
+   to stop pending work. Dispatched calls can still complete or incur charges.
+   Continue reconciling a remote job until terminal.
+
+Experiments cannot activate a firewall. For administrative rule simulation or
+publication use the [prompt firewall skill](../candoitall-api-prompt-firewall/SKILL.md).
+
 ## Compatibility And Search Projection
 
 - Evaluate provider/model compatibility with `POST /api/prompt-gallery/compatibility/evaluate` before inserting into an agent chat or workflow.
@@ -78,3 +143,37 @@ Operate the canonical prompt and prompt-part library through the CanDoItAll web 
 - Read an exact version for reproducible workflow execution. Use current draft content only for interactive authoring.
 - Keep prompt content out of logs, URLs, and error messages. Log ids, version numbers, source keys, and content lengths instead.
 - Validate mutations by reading the item or immutable version back.
+
+## Source route appendix
+
+<!-- api-docs-skills-parity:routes:start -->
+
+| Method | Route |
+| --- | --- |
+| `GET` | `/api/prompt-gallery/items` |
+| `POST` | `/api/prompt-gallery/items` |
+| `GET` | `/api/prompt-gallery/items/{promptId}` |
+| `POST` | `/api/prompt-gallery/items/{promptId}/versions` |
+| `GET` | `/api/prompt-gallery/items/{promptId}/versions/{versionId}` |
+| `POST` | `/api/prompt-gallery/items/{promptId}/archive` |
+| `POST` | `/api/prompt-gallery/items/{promptId}/favorite` |
+| `POST` | `/api/prompt-gallery/compatibility/evaluate` |
+| `POST` | `/api/prompt-gallery/warning-suppressions` |
+| `GET` | `/api/prompt-gallery/projection` |
+| `POST` | `/api/prompt-gallery/projection/rebuild` |
+| `GET` | `/api/prompt-gallery/history` |
+| `GET` | `/api/prompt-gallery/test-suites/{suiteId}/history` |
+| `GET` | `/api/prompt-gallery/test-suites/experiments/targets` |
+| `GET` | `/api/prompt-gallery/test-suites/experiments` |
+| `POST` | `/api/prompt-gallery/test-suites/experiments` |
+| `GET` | `/api/prompt-gallery/test-suites/experiments/{runId}` |
+| `POST` | `/api/prompt-gallery/test-suites/experiments/advance` |
+| `POST` | `/api/prompt-gallery/test-suites/experiments/review` |
+| `POST` | `/api/prompt-gallery/test-suites/experiments/{runId}/cancel` |
+| `GET` | `/api/prompt-gallery/test-suites` |
+| `POST` | `/api/prompt-gallery/test-suites` |
+| `GET` | `/api/prompt-gallery/test-suites/{suiteId}` |
+| `POST` | `/api/prompt-gallery/test-suites/{suiteId}/versions` |
+| `POST` | `/api/prompt-gallery/test-suites/{suiteId}/versions/{version}/grade` |
+
+<!-- api-docs-skills-parity:routes:end -->

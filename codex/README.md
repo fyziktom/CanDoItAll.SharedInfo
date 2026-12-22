@@ -59,7 +59,13 @@ install, name both the desired skill and `_candoitall-api-shared`:
 For login, Swagger JWT authorization and account/token administration, use
 [`candoitall-api-access`](skills/candoitall-api-access/SKILL.md). For workspace business
 defaults, use [`candoitall-api-workspace-settings`](skills/candoitall-api-workspace-settings/SKILL.md).
-Both require `_candoitall-api-shared`; all API skills share its
+Use [prompt firewall administration](skills/candoitall-api-prompt-firewall/SKILL.md)
+for temporary delegation, policy simulation, publication and inspection history.
+Use [Prompt Gallery](skills/candoitall-api-prompt-gallery/SKILL.md) for private
+suites and experiments. The [Simple Chats skill](skills/candoitall-api-llm-chats/SKILL.md)
+covers both direct decision requests and saved decision presets.
+
+Install `_candoitall-api-shared` with each API skill. All API skills share its
 [access and capability reference](skills/_candoitall-api-shared/references/access-and-authentication.md).
 
 For a two-instance rollout, project handoff and verification of earlier model costs,

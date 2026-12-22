@@ -1,6 +1,6 @@
 ---
 name: candoitall-api-agents
-description: Use when managing CanDoItAll agents, shared agent templates, decision-data policies, planning review, voice transcription/synthesis, SSE activity, provider completions, attachments, approvals, execution evidence, package imports, stable external-key provisioning, portable JSON Schema output, or recruiting through the HTTP API.
+description: Use when managing CanDoItAll agents, shared agent templates, decision tools, decision-data policies, planning review, voice transcription/synthesis, SSE activity, provider completions, attachments, approvals, execution evidence, package imports, stable external-key provisioning, portable JSON Schema output, or recruiting through the HTTP API.
 ---
 
 # CanDoItAll Agents API
@@ -60,6 +60,22 @@ for the other.
 - Workspace memory notes: `/api/agents/{agentId}/memory`, `POST /api/agents/memory` and
   `DELETE /api/agents/memory/{memoryId}`. They are simple title and content records, not memory
   providers (`/api/memory-providers`), and are not injected into agent runs.
+
+## Decision tool
+
+Read the agent editor before replacing the definition. Preserve
+`decisionToolAccess` when unrelated settings change. To grant `decision_evaluate`,
+set its `target` to one approved provider profile ID, model and protocol.
+Set `allowExternal` only for an authorized non-local route. The server pins the
+endpoint on save. Preserve an existing pin and review any destination change.
+A null target disables the tool. Verify the saved definition by reading it back.
+The tool uses a separate decision target while the agent retains its main model
+and approval requirements.
+
+Provider test chat can be denied by the local input policy or the shared provider.
+For HTTP 422, check whether the input was rejected or unresolved. A 429 can indicate
+inspection capacity pressure. A 503 can signal a failed check or unavailable profile.
+For a stream inspect the terminal event even after HTTP 200.
 
 ## Shared providers and request evidence
 

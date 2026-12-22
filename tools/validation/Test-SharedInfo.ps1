@@ -38,6 +38,9 @@ $requiredPaths = @(
     'codex/skills/_candoitall-api-shared/manifest.json',
     'codex/skills/_candoitall-api-shared/references/candoitall-web.openapi.json',
     'codex/skills/candoitall-api-processes/references/durable-run-records.md',
+    'codex/skills/candoitall-api-prompt-firewall/SKILL.md',
+    'codex/skills/candoitall-api-prompt-firewall/references/rules.md',
+    'codex/skills/candoitall-api-prompt-firewall/agents/openai.yaml',
     'templates/repository/docker/.dockerignore',
     'templates/repository/docker/.env.example',
     'templates/repository/docker/compose.yaml',
@@ -114,17 +117,19 @@ if (Test-Path -LiteralPath $skillInstallerPath -PathType Leaf) {
                 -CodexHome (Join-Path $repositoryRoot '.validation\codex-preview') `
                 -PackageName @(
                     '_candoitall-api-shared',
-                    'candoitall-api-agents'
+                    'candoitall-api-agents',
+                    'candoitall-api-prompt-firewall'
                 ) `
                 -WhatIf
         )
         $previewNames = @($installerPreview | Select-Object -ExpandProperty Name)
-        if ($installerPreview.Count -ne 2 -or
+        if ($installerPreview.Count -ne 3 -or
             '_candoitall-api-shared' -notin $previewNames -or
             'candoitall-api-agents' -notin $previewNames -or
+            'candoitall-api-prompt-firewall' -notin $previewNames -or
             @($installerPreview | Where-Object Status -ne 'Preview').Count -gt 0) {
             Add-Failure (
-                'Codex installer did not preview the requested API skill and underscore ' +
+                'Codex installer did not preview the requested API skills and underscore ' +
                 'support package.'
             )
         }

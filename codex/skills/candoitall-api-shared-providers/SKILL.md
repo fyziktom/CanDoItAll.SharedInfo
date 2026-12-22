@@ -57,6 +57,16 @@ or artifacts.
 Invocation may consume paid upstream resources. A catalog-read request does not authorize
 an inference test. Respect the user's requested call and any stated budget.
 
+## Prompt policy on shared requests
+
+A publisher can inspect incoming requests on the `ProviderRelay` channel even
+when the consumer has no active firewall. Keep a publisher refusal separate from
+a consumer's earlier policy decision. Check the error code and the terminal event
+for streams. Do not replay blocked content via another provider. For authorized
+diagnostics, ask the publisher's administrator to check the rule and revision
+in [firewall observations](../candoitall-api-prompt-firewall/SKILL.md).
+Shared catalog and invoke permissions do not permit that inspection.
+
 ## Attribution and history
 
 Optional `CanDoItAll-Access-Context-Ref` and `CanDoItAll-Access-Context-Type` headers are

@@ -71,6 +71,22 @@ is bounded to that request's component. Unexpected cleanup failures reach HTTP c
 as generic 500 errors, without a distinct cleanup code; an ambiguous failure requires
 state inspection and possibly operator review before another creation attempt.
 
+### Model decisions
+
+An LLM call can route a predicate result. Save a dedicated component with
+`modelSettings.decisionOnly` set to the approved protocol, the predicate in
+`instructions`, and a JSON result. Bind the component on the LLM node.
+Use the same `providerProfileId`, `model`, question and protocol. Set
+`settings.decision.inputPath` to `$` for a string or a path such as `$.message`
+that resolves to exactly one nonblank string. Only that selected input goes to
+the decision call.
+
+Use `0 <= noThrough < yesFrom <= 1` (defaults 0.25 and 0.75). Add exactly one
+conditional switch case on `$.outcome` for each JSON string `"no"`, `"yes"`
+and `"uncertain"`. Values at either threshold take that side's branch. Values
+strictly between thresholds route to uncertainty. Validate the saved graph and
+obtain authorization before a test run that sends data to a provider.
+
 ## Project task schedules
 
 The `project-structure` executor's `CreateTaskNodes` operation accepts optional

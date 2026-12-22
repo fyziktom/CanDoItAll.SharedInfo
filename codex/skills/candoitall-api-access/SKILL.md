@@ -16,7 +16,12 @@ administrator manages access; business operations use separately granted capabil
 - Read [authentication, configuration and capability rules](../_candoitall-api-shared/references/access-and-authentication.md)
   before choosing a credential or interpreting a 401, 403 or 404.
 - `Api:UserAuthentication:Enabled` maps login/me/logout; `Api:AccessManagement:Enabled`
-  separately maps administrator operations. A disabled surface returns 404.
+  separately maps account and token administration. Unmapped routes return 404.
+- For `/api/prompt-firewall` use the [prompt firewall skill](../candoitall-api-prompt-firewall/SKILL.md).
+  Check `promptFirewallManagementEnabled` and `promptFirewallManagementUntilUtc`.
+  The default is closed, independently of account management. Use an administrator
+  session or a dedicated registered machine token explicitly granted
+  `api.prompt-firewall.manage` while the window is open.
 - Swagger and its documents are anonymous when enabled. Use HTTPS and **Authorize** with
   a raw JWT to call protected operations. Swagger's **Logout** clears its authorization;
   the API logout operation revokes the current session.

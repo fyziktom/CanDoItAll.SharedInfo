@@ -1,5 +1,27 @@
 # Partner API Migration Matrix
 
+## December 22, 2026 prompt controls and decision inference
+
+The new export uses OpenAPI 3.2.0. Check generator support before updating clients.
+All 386 existing method and path pairs are unchanged, including the operation IDs
+where supplied. The 22 additions fall into three groups.
+
+- [Prompt firewall administration](../../candoitall-api-prompt-firewall/SKILL.md)
+  has seven operations. Discover `promptFirewallManagementEnabled` and
+  `promptFirewallManagementUntilUtc` on the access status response. Treat missing
+  fields as unknown. A published schema does not imply that management is open.
+  Simulate with `PromptSimulationRequest` and inspect `PromptSimulationResult`.
+  Publish only the approved `PromptPolicyDraft` using its original revision.
+- [Prompt Gallery](../../candoitall-api-prompt-gallery/SKILL.md) adds 14 operations
+  for change history, private suites, grading and experiments. Save a suite with
+  `SavePromptTestSuite`. Check data, target and budget in `PromptExperimentPlan`
+  before starting a run.
+- [Decision inference](../../candoitall-api-llm-chats/SKILL.md) adds
+  `POST /api/decisions` with `DecisionApiRequest` and `DecisionResult`. Preserve
+  decision presets, `AgentEditorModel.decisionToolAccess` and
+  `WorkflowNodeSettings.decision` when replacing existing definitions.
+  A host can enforce its rules even with firewall administration closed.
+
 ## December 16, 2026 account and project reporting
 
 All 386 operations retain their paths and signatures. Clients with closed response

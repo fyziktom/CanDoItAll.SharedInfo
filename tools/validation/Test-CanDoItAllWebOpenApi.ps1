@@ -165,11 +165,14 @@ if ($document -and $manifest) {
     }
     $documentServerUrls = @($document.servers | ForEach-Object { [string]$_.url })
     if ($documentServerUrls.Count -ne 1 -or
-        $documentServerUrls[0] -ne [string]$manifest.artifact.serverUrl -or
-        [string]$manifest.artifact.serverUrl -ne 'http://localhost:5032/') {
+        $documentServerUrls[0] -cne [string]$manifest.artifact.serverUrl -or
+        [string]$manifest.artifact.serverUrl -cnotin @(
+            'http://localhost:5032',
+            'http://localhost:5032/'
+        )) {
         Add-Failure (
-            "OpenAPI document must contain only the canonical server URL " +
-            "'http://localhost:5032/'."
+            "OpenAPI document must match the manifest's single localhost:5032 " +
+            "HTTP root URL, including any trailing slash."
         )
     }
 

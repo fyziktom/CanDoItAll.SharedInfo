@@ -1,0 +1,4 @@
+interface:
+  display_name: "CanDoItAll Prompt Firewall API"
+  short_description: "Inspect, simulate and publish prompt firewall rules"
+  default_prompt: "Use $candoitall-api-prompt-firewall to review current rules and simulate a scoped change before publication."

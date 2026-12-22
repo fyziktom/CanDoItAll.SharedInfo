@@ -6,21 +6,21 @@ for the API skills. Use the live document when a target host has a different ver
 ## Current snapshot
 
 - [Unmodified OpenAPI bytes](references/candoitall-web.openapi.json) and [provenance](manifest.json).
-- CanDoItAll `development`, clean commit `97d7c6096c80390cd5c3a993cd64a8a2b09cce5f`.
-- Source tree `84540b4b10dc6da23db8ecd98e17a5ca30e66982`. The manifest records the two dependency revisions, assembly hash and Linux runtime image.
-- SDK 10.0.405 produced a portable Release publication. LinuxHeadless used runtime 10.0.14 and WindowsHeadless used 10.0.16.
-- Development, synthetic InMemory state, McpToolHost worker policy. API, OpenAPI, Swagger, JWT, user authentication and access management were all enabled.
-- Canonical `http://localhost:5032/` inside a network-none container, with no published ports.
-- Both anonymous document routes agreed byte for byte per host at `2026-12-16T23:25:51Z`. Only the `servers` array differed across hosts.
-- OpenAPI 3.1.1 contains **342 paths, 386 operations and 1,229 schemas**.
-- The 4,824,306-byte export has SHA-256 `7F213D0E9F4E3EA758A240996993865DE18E08C4D1BBC238A8EF17D92E7D1B93`.
+- CanDoItAll `codex/prompt-firewall-api`, clean commit `a88452be4abe6025b681a2138dc24c078864dd16`.
+- Source tree `657c4c6fd19312dd861ac2b307a0b21899c2647f`. The manifest records the two dependency revisions, assembly hash and Linux runtime image.
+- SDK 11.0.101 produced a portable Release publication. LinuxHeadless and WindowsHeadless used runtime 11.0.1.
+- Development, synthetic InMemory state, McpToolHost worker policy. API, OpenAPI, Swagger, JWT, user authentication and access management were enabled. The separate prompt firewall management window was closed.
+- Canonical `http://localhost:5032` inside a network-none container, with no published ports.
+- Both anonymous document routes agreed byte for byte per host at `2026-12-22T19:47:25Z`. Only the `servers` array differed across hosts.
+- OpenAPI 3.2.0 contains **360 paths, 408 operations and 1,297 schemas**.
+- The 4,989,995-byte export has SHA-256 `5200AB26FCA62F69C64C4AB20F8685D83A69AC7B44BE8B99F3F9913303BEF6B0`.
 
-All December 3 paths and operations are unchanged. Account requests and details now
-describe workforce linkage, recovery and federation. Workflow origins can include the
-account authority and the project lifetime used for cost reporting. See the
+The December 22 snapshot retains all December 16 method and path pairs, including
+operation IDs where supplied. It adds prompt firewall management, prompt history,
+private test suites, experiments and standalone decision inference. See the
 [partner migration matrix](references/partner-api-migration.md) for client guidance.
 
-The validator checks 25 route families and all 17 documented operation sets
+The validator checks 27 route families and all 20 documented operation sets
 against the export and skill appendices. The snapshot includes Development
 diagnostics and the account routes enabled by this host configuration.
 
@@ -54,7 +54,8 @@ subset, include `_candoitall-api-shared` with the desired skill packages.
    publication on a free Windows loopback port; allow only the `servers` difference.
 4. Replace the generated artifact. Update source/configuration provenance, hashes, counts,
    route families, documented operation sets, related skill appendices and migration guidance.
-   Never include passwords, hashes, signing keys, JWTs or private instance data.
+   Keep the firewall management window closed. Never export a live access deadline,
+   passwords, credential hashes, signing keys, JWTs or private instance data.
 5. If the user authorized publishing before commit, record the baseline commit and branch,
    `workingTreeClean: false`, a status fingerprint and a prominent limitation note.
 6. Run the OpenAPI validator, SharedInfo validator and the current Codex skill validator

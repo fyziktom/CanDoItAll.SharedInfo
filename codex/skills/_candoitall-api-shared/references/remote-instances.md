@@ -27,5 +27,8 @@ A matching shared provider from that connection is preferred. Confirm a compatib
 local provider and model when needed. A workflow can have multiple model requirements.
 For a batch, confirm each item's choices or use **Apply to all compatible**.
 An imported definition executes locally. When its selected provider is shared,
-model calls go to that provider's publisher. See the
+model calls go to that provider's publisher. A publisher can apply a
+`ProviderRelay` rule regardless of the consumer's local checks. Inspect policy
+and observations on the host that owns the rule. See the
+[prompt firewall skill](../../candoitall-api-prompt-firewall/SKILL.md) and the
 [operator guide](https://github.com/fyziktom/CanDoItAll/blob/development/docs/architecture/remote-instance-connections.md#operator-steps).
