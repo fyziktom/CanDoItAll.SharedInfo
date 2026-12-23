@@ -30555,8 +30555,17 @@
           "API"
         ],
         "summary": "Evaluate decision questions",
-        "description": "Requires model execution permission. An external target requires explicit data transfer consent. Each call is a new potentially billable operation.",
+        "description": "Requires model execution permission. An external target requires explicit data transfer consent. Without Idempotency-Key each call is independently billable. A registered credential may send one nonempty UUID (D format) per intended operation. Reuse that key after an uncertain outcome. An existing key returns 409 with a status code and never runs another inspection or replays content. The key is scoped to the credential and dataset. A changed body or authorization context conflicts. A failed provider request may already be billable. Never retry automatically.",
         "operationId": "InvokeDecision",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "description": "An explicit target, input and typed decision questions.",
           "content": {
@@ -30601,6 +30610,16 @@
           },
           "403": {
             "description": "The authenticated credential lacks the required capability or credential kind; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Check the error code. Result withheld, reconciliation required, operation in progress, prior completion or conflicting key. Do not automatically retry or change the key.",
             "content": {
               "application/json": {
                 "schema": {
@@ -40549,7 +40568,7 @@
           "Agents"
         ],
         "summary": "Send a prompt to an agent in a chat session and wait for the agent's reply.",
-        "description": "Starts a chat-backed agent execution run: the prompt is added to the session transcript, the agent runs with the session history, and the request returns when the run completes, fails or stops to wait for tool approvals. Without `chatSessionId` a new session is created and titled from the prompt. A chat session is not an execution run: every message starts its own run in the session. To run the agent without a transcript, or with a structured-output contract, use `POST /api/agents/{agentId}/execution-runs`; to receive progress events in the response itself, use `POST /api/agents/{agentId}/chat/stream`.\n\nTool calls that need approval stop the run with `state` 3 WaitingOnTool; approve or reject them with `POST /api/agents/execution-runs/{executionRunId}/pending-approvals`. Only the agent's own automatic approval setting applies here. Sending a message grants no tools: the agent's permissions, capabilities, access settings and the runtime policy decide which tools the run receives.\n\nEach command is admitted as an activity operation, identified by `activityOperationId` or a server-generated identifier and returned in the `X-CanDoItAll-Agent-Operation-Id` response header. Progress can be followed with `GET /api/agents/execution-operations/{operationId}/events/stream` while the request runs (it answers 404 until the operation is admitted). The identifier is not an idempotency key: use a new one for every attempt.\n\nThe request waits for the run; cancelling the request cancels the run, which is then stored as failed with the outcome Cancelled. After any response, read `GET /api/agents/execution-runs/{executionRunId}` for the stored state and evidence. An unknown agent or session, a session of another agent, a session that is busy with another run, an agent without a usable provider profile or an invalid attachment is not translated into the error envelope: the request fails with a generic HTTP 500.\n\nAuthority: when API authorization is enabled, a valid bearer token satisfying this operation's capability policy; with authorization disabled (the development default) the route is open.",
+        "description": "Starts a chat-backed agent execution run: the prompt is added to the session transcript, the agent runs with the session history, and the request returns when the run completes, fails or stops to wait for tool approvals. Without `chatSessionId` a new session is created and titled from the prompt. A chat session is not an execution run: every message starts its own run in the session. To run the agent without a transcript, or with a structured-output contract, use `POST /api/agents/{agentId}/execution-runs`; to receive progress events in the response itself, use `POST /api/agents/{agentId}/chat/stream`.\n\nTool calls that need approval stop the run with `state` 3 WaitingOnTool; approve or reject them with `POST /api/agents/execution-runs/{executionRunId}/pending-approvals`. Only the agent's own automatic approval setting applies here. Sending a message grants no tools: the agent's permissions, capabilities, access settings and the runtime policy decide which tools the run receives.\n\nEach command is admitted as an activity operation, identified by `activityOperationId` or a server-generated identifier and returned in the `X-CanDoItAll-Agent-Operation-Id` response header. Progress can be followed with `GET /api/agents/execution-operations/{operationId}/events/stream` while the request runs (it answers 404 until the operation is admitted). An explicit ID reserves one inspection across chat and run endpoints. A new ID starts independent work and can incur additional costs.\n\nThe request waits for the run; cancelling the request cancels the run, which is then stored as failed with the outcome Cancelled. After any response, read `GET /api/agents/execution-runs/{executionRunId}` for the stored state and evidence. An unknown agent or session, a session of another agent, a session that is busy with another run, an agent without a usable provider profile or an invalid attachment is not translated into the error envelope: the request fails with a generic HTTP 500.\n\nAuthority: when API authorization is enabled, a valid bearer token satisfying this operation's capability policy; with authorization disabled (the development default) the route is open.",
         "operationId": "SendAgentChatMessage",
         "parameters": [
           {
@@ -40606,7 +40625,7 @@
             }
           },
           "409": {
-            "description": "The activity operation identifier is already in use (`agents.execution-operation-duplicate`); nothing ran. Retry with a new identifier.",
+            "description": "`agents.execution-operation-pending` means wait for the original operation. A changed request returns `agents.execution-operation-conflict`. A used ID returns `agents.execution-operation-duplicate`. For `agents.execution-operation-reconciliation-required` or `agents.result-withheld`, reconcile the original outcome before issuing any new command.",
             "content": {
               "application/json": {
                 "schema": {
@@ -41019,7 +41038,7 @@
           "Agents"
         ],
         "summary": "Start an agent execution run for the agent named in the body and wait for its result.",
-        "description": "Runs the agent on `prompt` as a new agent execution run and returns when the run completes, fails or stops to wait for tool approvals. Without `chatSessionId` the run has no chat transcript (no assistant message is stored); with it, the run is added to that existing session of the agent. An agent execution run is not a workflow run or a process run. `POST /api/agents/{agentId}/execution-runs` is the same operation with the agent in the route, and `POST /api/agents/execution-runs/stream` streams progress instead of waiting.\n\nOptional `structuredOutput` asks the model for JSON that matches a JSON Schema; the result then carries the parsed data and its validation status, and output that fails validation ends the run as Failed with HTTP 200. `context` labels the run's origin for later filtering (see `GET /api/agents/execution-runs`). `autoApprovePendingToolCalls` true runs tool calls that would need approval without asking.\n\nTool calls that need approval stop the run with `state` 3 WaitingOnTool; answer them with `POST /api/agents/execution-runs/{executionRunId}/pending-approvals`. Starting a run grants no tools: the agent's permissions, capabilities, access settings and the runtime policy decide which tools it receives.\n\nThe command is admitted as an activity operation (`activityOperationId` or a server-generated identifier, returned in the `X-CanDoItAll-Agent-Operation-Id` header; follow it with `GET /api/agents/execution-operations/{operationId}/events/stream`). It is not an idempotency key: use a new identifier for every attempt. Cancelling the request cancels the run, which is then stored as failed with the outcome Cancelled. After any response, read `GET /api/agents/execution-runs/{executionRunId}`.\n\nAn unknown agent or session, a session of another agent, a session busy with another run or waiting for approvals, an agent without a usable provider profile, an invalid attachment or an inconsistent `context` for process steps is not translated into the error envelope: the request fails with a generic HTTP 500.\n\nAuthority: when API authorization is enabled, a valid bearer token satisfying this operation's capability policy; with authorization disabled (the development default) the route is open.",
+        "description": "Runs the agent on `prompt` as a new agent execution run and returns when the run completes, fails or stops to wait for tool approvals. Without `chatSessionId` the run has no chat transcript (no assistant message is stored); with it, the run is added to that existing session of the agent. An agent execution run is not a workflow run or a process run. `POST /api/agents/{agentId}/execution-runs` is the same operation with the agent in the route, and `POST /api/agents/execution-runs/stream` streams progress instead of waiting.\n\nOptional `structuredOutput` asks the model for JSON that matches a JSON Schema; the result then carries the parsed data and its validation status, and output that fails validation ends the run as Failed with HTTP 200. `context` labels the run's origin for later filtering (see `GET /api/agents/execution-runs`). `autoApprovePendingToolCalls` true runs tool calls that would need approval without asking.\n\nTool calls that need approval stop the run with `state` 3 WaitingOnTool; answer them with `POST /api/agents/execution-runs/{executionRunId}/pending-approvals`. Starting a run grants no tools: the agent's permissions, capabilities, access settings and the runtime policy decide which tools it receives.\n\nThe command is admitted as an activity operation (`activityOperationId` or a server-generated identifier, returned in the `X-CanDoItAll-Agent-Operation-Id` header; follow it with `GET /api/agents/execution-operations/{operationId}/events/stream`). Explicit identifiers are reserved before inspection across chat and run endpoints. Cancelling the request cancels the run, which is stored with the outcome Cancelled. After any response, read `GET /api/agents/execution-runs/{executionRunId}`.\n\nAn unknown agent or session, a session of another agent, a session busy with another run or waiting for approvals, an agent without a usable provider profile, an invalid attachment or an inconsistent `context` for process steps is not translated into the error envelope: the request fails with a generic HTTP 500.\n\nAuthority: when API authorization is enabled, a valid bearer token satisfying this operation's capability policy; with authorization disabled (the development default) the route is open.",
         "operationId": "StartAgentExecutionRun",
         "requestBody": {
           "description": "The agent, the prompt and the run options.",
@@ -41084,7 +41103,7 @@
             }
           },
           "409": {
-            "description": "The activity operation identifier is already in use (`agents.execution-operation-duplicate`); nothing ran. Retry with a new identifier.",
+            "description": "`agents.execution-operation-pending` means wait for the original operation. A changed request returns `agents.execution-operation-conflict`. A used ID returns `agents.execution-operation-duplicate`. For `agents.execution-operation-reconciliation-required` or `agents.result-withheld`, reconcile the original outcome before issuing any new command.",
             "content": {
               "application/json": {
                 "schema": {
@@ -41401,7 +41420,7 @@
             }
           },
           "409": {
-            "description": "The activity operation identifier is already in use (`agents.execution-operation-duplicate`); nothing ran.",
+            "description": "`agents.execution-operation-pending` means wait for the original operation. A changed request returns `agents.execution-operation-conflict`. A used ID returns `agents.execution-operation-duplicate`. For `agents.execution-operation-reconciliation-required` or `agents.result-withheld`, reconcile the original outcome before issuing any new command.",
             "content": {
               "application/json": {
                 "schema": {
@@ -42597,7 +42616,7 @@
             }
           },
           "409": {
-            "description": "The `activityOperationId` belongs to an operation whose activity is still retained (`agents.execution-operation-duplicate`). Nothing was started; send a new GUID.",
+            "description": "`agents.execution-operation-pending` means wait for the original operation. A changed request returns `agents.execution-operation-conflict`. A used ID returns `agents.execution-operation-duplicate`. For `agents.execution-operation-reconciliation-required` or `agents.result-withheld`, reconcile the original outcome before issuing any new command.",
             "content": {
               "application/json": {
                 "schema": {
@@ -42725,7 +42744,7 @@
             }
           },
           "409": {
-            "description": "The `activityOperationId` belongs to an operation whose activity is still retained (`agents.execution-operation-duplicate`). Nothing was started; send a new GUID.",
+            "description": "`agents.execution-operation-pending` means wait for the original operation. A changed request returns `agents.execution-operation-conflict`. A used ID returns `agents.execution-operation-duplicate`. For `agents.execution-operation-reconciliation-required` or `agents.result-withheld`, reconcile the original outcome before issuing any new command.",
             "content": {
               "application/json": {
                 "schema": {
@@ -42865,7 +42884,7 @@
             }
           },
           "409": {
-            "description": "The `activityOperationId` belongs to an operation whose activity is still retained (`agents.execution-operation-duplicate`). Nothing was started; send a new GUID.",
+            "description": "`agents.execution-operation-pending` means wait for the original operation. A changed request returns `agents.execution-operation-conflict`. A used ID returns `agents.execution-operation-duplicate`. For `agents.execution-operation-reconciliation-required` or `agents.result-withheld`, reconcile the original outcome before issuing any new command.",
             "content": {
               "application/json": {
                 "schema": {
@@ -43216,7 +43235,7 @@
           "Agents"
         ],
         "summary": "Transcribe audio using workspace voice settings.",
-        "description": "Requires api.agents.execute. Send one file part named file, or 1–12 independently decodable files named chunks in transcription order; never mix both. Accepted extensions are .mp3, .mp4, .mpeg, .mpga, .m4a, .wav and .webm with a matching media type. Each file must be nonempty; the combined audio limit is 25 MiB (26214400 bytes), and the whole request limit adds 64 KiB of multipart overhead. No files are stored by this route. Chunks are sent sequentially to the configured native OpenAI Chat profile and transcripts are joined with line breaks. Request cancellation cancels remaining work. A later chunk failure returns no partial transcript; earlier provider calls may have incurred cost. 409 agents.voice-disabled or agents.voice-capability-unavailable means configuration blocks voice; 503 agents.voice-provider-unavailable means a provider is missing, disabled or failed. Invalid input returns 400 agents.voice-input-invalid. Framework body-size/content-type rejection may return 400, 413 or 415 without an error envelope. There are no automatic retries or model substitutions.",
+        "description": "Requires api.agents.execute. Send one file part named file, or 1–12 independently decodable files named chunks in transcription order; never mix both. Accepted extensions are .mp3, .mp4, .mpeg, .mpga, .m4a, .wav and .webm with a matching media type. Each file must be nonempty; the combined audio limit is 25 MiB (26214400 bytes), and the whole request limit adds 64 KiB of multipart overhead. No files are stored by this route. Chunks are sent sequentially to the configured native OpenAI Chat profile and transcripts are joined with line breaks. Request cancellation cancels remaining work. A later chunk failure returns no partial transcript; earlier provider calls may have incurred cost. 409 agents.voice-disabled or agents.voice-capability-unavailable means configuration blocks voice; 503 agents.voice-provider-unavailable means a provider is missing, disabled or failed. 429 agents.voice-capacity means the audio input budget is busy. Invalid input returns 400 agents.voice-input-invalid. Framework body-size/content-type rejection may return 400, 413 or 415 without an error envelope. There are no automatic retries or model substitutions.",
         "operationId": "TranscribeAgentVoice",
         "requestBody": {
           "description": "Exactly one file or ordered chunks; other form fields are rejected.",
@@ -43312,6 +43331,16 @@
           },
           "415": {
             "description": "The request content type does not match the route's required multipart or JSON body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The in-flight audio input limit is reached. No provider call was made.",
             "content": {
               "application/json": {
                 "schema": {
@@ -55354,7 +55383,7 @@
           "LLM Chat Turns"
         ],
         "summary": "Admit one user message as a new conversation turn; the model's reply is produced asynchronously.",
-        "description": "Records the user message in the transcript, queues the turn as a durable operation and returns HTTP 202 at once. The provider is called later by a background dispatcher, never by this request: HTTP 202 means the turn was admitted, not that a reply exists. Follow the operation with `GET /api/llm-chat-operations/{operationId}` (the `Location` header) or its event stream (`eventsUrl`) until `status` is `succeeded`, `failed`, `cancelled` or `recoveryRequired`. On success the reply is in `assistantMessage` and in the transcript.\n\nPreconditions: the conversation is not archived, its definition is `active`, no other turn of the conversation is active or unfinished, and `expectedTranscriptRevision` equals the conversation's current `transcriptRevision` (from `GET /api/llm-conversations/{conversationId}`, or `resultingTranscriptRevision` of the previous successful turn). The turn uses the definition revision the conversation is pinned to.\n\nIdempotency: `operationId` is a GUID you generate, and it identifies both the operation and the turn. Repeating the request with the same `operationId` and an identical body never calls the provider again; it returns the recorded operation with `replayed` true, whatever its status. Reusing an `operationId` with a different body is rejected with 409 `llm-chat.operation-id-conflict`. After a lost or ambiguous response, resend the identical request. To try again after a failed or cancelled turn, read the conversation for its current `transcriptRevision` and send a new turn with a new `operationId`.\n\nAuthority: when API authorization is enabled, a bearer token with the exact scope `api.llm-chats.execute`; the broad `api` scope is not accepted. With authorization disabled (the development default) the route is open. Failures use Problem Details (`application/problem+json`) with a stable `code` member; failures after the body was read also carry the requested `operationId` and `retryable`.",
+        "description": "An active input policy can perform paid inspections before admission. The admitted message is recorded and queued for model inference by a background dispatcher. HTTP 202 means the turn was admitted, not that a reply exists. Follow the operation with `GET /api/llm-chat-operations/{operationId}` (the `Location` header) or its event stream (`eventsUrl`) until `status` is `succeeded`, `failed`, `cancelled` or `recoveryRequired`. On success the reply is in `assistantMessage` and in the transcript.\n\nPreconditions: the conversation is not archived, its definition is `active`, no other turn of the conversation is active or unfinished, and `expectedTranscriptRevision` equals the conversation's current `transcriptRevision` (from `GET /api/llm-conversations/{conversationId}`, or `resultingTranscriptRevision` of the previous successful turn). The turn uses the definition revision the conversation is pinned to.\n\nIdempotency: `operationId` is a GUID you generate, and it identifies both the operation and the turn. Repeating an admitted request with the same `operationId` and identical body returns its recorded operation with `replayed` true. A matching pending or uncertain inspection is never repeated. After losing a response use the same request and identifier to learn its status. A new identifier means a separate, potentially billable request. Never create one automatically after a timeout or unknown outcome.\n\nAuthority: when API authorization is enabled, a bearer token with the exact scope `api.llm-chats.execute`; the broad `api` scope is not accepted. With authorization disabled (the development default) the route is open. Failures use Problem Details (`application/problem+json`) with a stable `code` member; failures after the body was read also carry the requested `operationId` and `retryable`.",
         "operationId": "SendLlmChatTurn",
         "parameters": [
           {
@@ -55411,7 +55440,7 @@
             }
           },
           "409": {
-            "description": "The turn was not admitted: `llm-chat.operation-id-conflict` (the `operationId` belongs to a different request), `llm-chat.transcript-revision-conflict` (read the conversation for its current revision), `llm-chat.active-turn-conflict` (another turn is active or unfinished; follow it first), `llm-chat.conversation-archived`, `llm-chat.definition-not-active`, `llm-chat.storage-conflict` (a concurrent change; retryable) or `llm-chat.runtime-profile-changed` (retryable: resend the identical request).",
+            "description": "`llm-chat.prompt-admission-pending` means wait and check the identical request again. After 35 minutes or a lost inspection result, `llm-chat.prompt-reconciliation-required` requires manual reconciliation. `llm-chat.authorization-changed` means the previous permission no longer allows admission. Other conflicts include `llm-chat.operation-id-conflict` (the `operationId` belongs to a different request), `llm-chat.transcript-revision-conflict` (read the conversation for its current revision), `llm-chat.active-turn-conflict` (another turn is active or unfinished; follow it first), `llm-chat.conversation-archived`, `llm-chat.definition-not-active`, `llm-chat.storage-conflict` (a concurrent change; retryable) or `llm-chat.runtime-profile-changed` (retryable: resend the identical request).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -55421,7 +55450,17 @@
             }
           },
           "422": {
-            "description": "The provider selection of the pinned definition revision is no longer usable, nothing was admitted: `llm-chat.provider-not-found`, `llm-chat.provider-kind-mismatch` (the profile now has another provider kind), `llm-chat.model-not-supported`, `llm-chat.thinking-effort-not-supported` or `llm-chat.model-settings-invalid`. The conversation stays pinned to its revision, so updating the definition does not repair it: restore the provider configuration, or update the definition and start a new conversation.",
+            "description": "The input policy blocked the turn (`prompts.firewall.blocked` or `prompts.firewall.uncertain`) or the provider selection of the pinned definition revision is no longer usable: `llm-chat.provider-not-found`, `llm-chat.provider-kind-mismatch` (the profile now has another provider kind), `llm-chat.model-not-supported`, `llm-chat.thinking-effort-not-supported` or `llm-chat.model-settings-invalid`. The conversation stays pinned to its revision, so updating the definition does not repair it: restore the provider configuration, or update the definition and start a new conversation.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Inspection capacity was exhausted. Earlier inspection steps can incur cost.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -55441,7 +55480,7 @@
             }
           },
           "503": {
-            "description": "Nothing was admitted and `retryable` is true: `llm-chat.dispatcher-unavailable` (this host runs no LLM Chat dispatcher) or `llm-chat.provider-unavailable` (the definition's provider profile is disabled or no longer serves chat). Resend the identical request later.",
+            "description": "`llm-chat.dispatcher-unavailable` or `llm-chat.provider-unavailable` can be transient. Check `retryable`. A required inspection can also fail with `prompts.firewall.unavailable`, which does not establish that the inspection was free or undelivered.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -55823,6 +55862,135 @@
         ]
       }
     },
+    "/api/prompt-firewall/observations/{inspectionId}/effects": {
+      "get": {
+        "tags": [
+          "Prompt firewall"
+        ],
+        "summary": "Review model operations for an inspection",
+        "description": "Requires an open firewall management window and an administrator session or a registered machine token with api.prompt-firewall.manage. Includes local decision detectors and direct decision requests.",
+        "operationId": "ListPromptInspectionEffects",
+        "parameters": [
+          {
+            "name": "inspectionId",
+            "in": "path",
+            "description": "Inspection identifier from a rule observation or a simulation.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Metadata only. A prepared operation without a result has unknown delivery and cost. A server write does not prove client receipt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptEffectHistory"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials are missing, invalid, expired or no longer live; no authenticated authority was established.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated credential lacks the required capability or credential kind; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The required persistence or runtime service is unavailable; inspect the safe error code before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/prompt-firewall/expired-hosts": {
+      "get": {
+        "tags": [
+          "Prompt firewall"
+        ],
+        "summary": "List expired firewall host leases",
+        "description": "Requires an open firewall management window and an administrator session or a registered machine token with api.prompt-firewall.manage. Requires a human administrator. Verify process termination or complete isolation externally before retirement.",
+        "operationId": "ListExpiredPromptPolicyHosts",
+        "responses": {
+          "200": {
+            "description": "Expired host identities and exact renewal sequences. Expiration alone is insufficient to retire a host.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PromptExpiredHost"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials are missing, invalid, expired or no longer live; no authenticated authority was established.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated credential lacks the required capability or credential kind; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The required persistence or runtime service is unavailable; inspect the safe error code before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/prompt-firewall": {
       "get": {
         "tags": [
@@ -55854,6 +56022,16 @@
           },
           "403": {
             "description": "The authenticated credential lacks the required capability or credential kind; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The required persistence or runtime service is unavailable; inspect the safe error code before retrying.",
             "content": {
               "application/json": {
                 "schema": {
@@ -55950,6 +56128,16 @@
           },
           "415": {
             "description": "The request requires the documented JSON media type; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The policy transition is unconfirmed. Check history or retry with the same publication ID.",
             "content": {
               "application/json": {
                 "schema": {
@@ -56198,6 +56386,16 @@
           },
           "415": {
             "description": "The request requires the documented JSON media type; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The required persistence or runtime service is unavailable; inspect the safe error code before retrying.",
             "content": {
               "application/json": {
                 "schema": {
@@ -57319,7 +57517,7 @@
             "description": "Optional images to show the model: paths of at most 8 files (.png, .jpg, .jpeg, .gif or .webp, each up to 10 MiB) inside the workspace or a registered external folder, typically the `relativePath` returned by `POST /api/agents/attachments/images`. Blank entries and duplicates are ignored. Null or omitted means none."
           },
           "activityOperationId": {
-            "description": "Optional identifier of the activity operation for this command, as a GUID string. Choose it to follow the progress with `GET /api/agents/execution-operations/{operationId}/events/stream` while the command runs; when null or omitted the server generates one. It is returned in the `X-CanDoItAll-Agent-Operation-Id` header. It is not an idempotency key: an identifier the server still retains is rejected with HTTP 409 `agents.execution-operation-duplicate` or 410 `agents.execution-operation-evicted`, so use a new one for every command. The all-zero GUID or a non-GUID value is rejected before the command runs."
+            "description": "Optional identifier of the activity operation for this command, as a GUID string. Choose it to follow the progress with `GET /api/agents/execution-operations/{operationId}/events/stream` while the command runs; when null or omitted the server generates one. Explicit identifiers are reserved before inspection across chat and runs. A duplicate receives HTTP 409 without replaying the original response. Wait for a pending operation, and reconcile an uncertain outcome before issuing another command. A new identifier can incur new costs. The all-zero GUID or a non-GUID value is rejected before the command runs."
           }
         },
         "description": "Chat message to an agent, sent to `POST /api/agents/{agentId}/chat` and to its streaming variant `POST /api/agents/{agentId}/chat/stream`. Each message starts a new chat-backed agent execution run."
@@ -59109,7 +59307,7 @@
             "description": "Optional images to show the model: paths of at most 8 files (.png, .jpg, .jpeg, .gif or .webp, each up to 10 MiB) inside the workspace or a registered external folder, typically staged with `POST /api/agents/attachments/images`. Null or omitted means none."
           },
           "activityOperationId": {
-            "description": "Optional identifier of the activity operation for this command, as a GUID string; when null or omitted the server generates one. It is returned in the `X-CanDoItAll-Agent-Operation-Id` header and can be followed with `GET /api/agents/execution-operations/{operationId}/events/stream`. It is not an idempotency key: use a new identifier for every attempt."
+            "description": "Optional identifier of the activity operation for this command, as a GUID string; when null or omitted the server generates one. It is returned in the `X-CanDoItAll-Agent-Operation-Id` header and can be followed with `GET /api/agents/execution-operations/{operationId}/events/stream`. A duplicate explicit identifier cannot start a new inspection or return the original response. A new identifier can incur additional costs."
           }
         },
         "description": "Request to start an agent execution run for the agent named in the body, sent to `POST /api/agents/execution-runs` and to its streaming variant `POST /api/agents/execution-runs/stream`."
@@ -59485,7 +59683,7 @@
             "description": "Optional images to show the model: paths of at most 8 files (.png, .jpg, .jpeg, .gif or .webp, each up to 10 MiB) inside the workspace or a registered external folder, typically staged with `POST /api/agents/attachments/images`. Null or omitted means none."
           },
           "activityOperationId": {
-            "description": "Optional identifier of the activity operation for this command, as a GUID string; when null or omitted the server generates one. It is returned in the `X-CanDoItAll-Agent-Operation-Id` header. Use a new identifier for every attempt."
+            "description": "Optional identifier of the activity operation for this command, as a GUID string; when null or omitted the server generates one. Explicit identifiers are reserved before inspection across chat and run endpoints. A new identifier can incur additional costs."
           }
         },
         "description": "Request to start an agent execution run for the agent in the route, sent to `POST /api/agents/{agentId}/execution-runs` and to its streaming variant `POST /api/agents/{agentId}/execution-runs/stream`."
@@ -62463,6 +62661,31 @@
           }
         },
         "description": "Speech input using the configured workspace voice model and format. No agent execution is started."
+      },
+      "AgentVoiceTranscriptionApiRequest": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "One nonempty supported audio file; omit when sending chunks. Its extension and media type must match.",
+                "$ref": "#/components/schemas/IFormFile"
+              }
+            ],
+            "description": "One nonempty supported audio file; omit when sending chunks. Its extension and media type must match."
+          },
+          "chunks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IFormFile"
+            },
+            "description": "Alternative to file: 1–12 independently decodable audio files, in transcription order; repeat the chunks field."
+          }
+        },
+        "description": "Multipart audio input: send one file or ordered chunks, never both. The combined audio limit is 25 MiB."
       },
       "AgentVoiceTranscriptionApiResponse": {
         "required": [
@@ -66133,27 +66356,6 @@
       "JsonElement": {
         "description": "Any JSON value. The member that uses it describes the expected shape."
       },
-      "KeyValuePairOfstringAndStringValues": {
-        "required": [
-          "key",
-          "value"
-        ],
-        "type": "object",
-        "properties": {
-          "key": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "value": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
       "LifecycleTaskItemModel": {
         "required": [
           "id",
@@ -67645,7 +67847,7 @@
           },
           "retryable": {
             "type": "boolean",
-            "description": "True when the cause is transient (provider or dispatcher unavailable, deadline exceeded, database profile changed, concurrent storage change), so a new turn with a new `operationId` can succeed. Resending the same `operationId` only returns the recorded operation."
+            "description": "True for a transient failure without a recorded inspection or provider dispatch. A new turn with a new `operationId` can incur additional costs. Resending the original identifier only returns its recorded status."
           }
         },
         "description": "A failure recorded for an LLM Chat operation or for one of its provider invocation attempts."
@@ -90858,7 +91060,7 @@
       },
       "PromptChannel": {
         "type": "integer",
-        "description": "Trusted entry point selected by the application, including streaming equivalents. Values: 0 AgentChatApi, 1 AgentRunApi, 2 AgentChat, 3 SharedAgent, 4 SharedProjectAgent, 5 SharedAgentApi, 6 SimpleChat, 7 Workflow, 8 WorkflowExternalResponse, 9 WorkflowNode, 10 Process, 11 ProcessNode, 12 ProviderRelay, 13 ProviderTest, 14 Decision, 15 Experiment."
+        "description": "Trusted entry point selected by the application, including streaming equivalents. Values: 0 AgentChatApi, 1 AgentRunApi, 2 AgentChat, 3 SharedAgent, 4 SharedProjectAgent, 5 SharedAgentApi, 6 SimpleChat, 7 Workflow, 8 WorkflowExternalResponse, 9 WorkflowNode, 10 Process, 11 ProcessNode, 12 ProviderRelay, 13 ProviderTest, 14 Decision, 15 Experiment, 16 WorkbenchTranscript, 17 SpeechSynthesis."
       },
       "PromptCompatibilityIssue": {
         "required": [
@@ -90979,6 +91181,15 @@
             ],
             "description": "Cases excluded because the label is ambiguous.",
             "format": "int32"
+          },
+          "unresolved": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Labelled examples that could not be scored, excluded from all four confusion counts.",
+            "format": "int32"
           }
         },
         "description": "Classifier counts at risk threshold 0.5. Ambiguous cases are reported separately."
@@ -91003,6 +91214,158 @@
           }
         },
         "description": "Result of a Prompt Gallery draft save."
+      },
+      "PromptEffectEntry": {
+        "required": [
+          "operationId",
+          "revision",
+          "channel",
+          "kind",
+          "stage",
+          "atUtc",
+          "usage"
+        ],
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "description": "Invocation identifier shared with the provider history.",
+            "format": "uuid"
+          },
+          "revision": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Live policy revision or candidate number for a simulation.",
+            "format": "int32"
+          },
+          "channel": {
+            "allOf": [
+              {
+                "description": "Trusted source of the prompt.",
+                "$ref": "#/components/schemas/PromptChannel"
+              }
+            ],
+            "description": "Trusted source of the prompt. Values: 0 AgentChatApi, 1 AgentRunApi, 2 AgentChat, 3 SharedAgent, 4 SharedProjectAgent, 5 SharedAgentApi, 6 SimpleChat, 7 Workflow, 8 WorkflowExternalResponse, 9 WorkflowNode, 10 Process, 11 ProcessNode, 12 ProviderRelay, 13 ProviderTest, 14 Decision, 15 Experiment, 16 WorkbenchTranscript, 17 SpeechSynthesis."
+          },
+          "kind": {
+            "allOf": [
+              {
+                "description": "Purpose of the model call.",
+                "$ref": "#/components/schemas/PromptEffectKind"
+              }
+            ],
+            "description": "Purpose of the model call. Values: 0 Detector, 1 DecisionTarget, 2 SimulatedDetector."
+          },
+          "stage": {
+            "allOf": [
+              {
+                "description": "Stage reached by the operation.",
+                "$ref": "#/components/schemas/PromptEffectStage"
+              }
+            ],
+            "description": "Stage reached by the operation. Values: 0 Prepared, 1 Settled, 2 ReleaseAuthorized, 3 Suppressed, 4 ResponseWritten, 5 WriteInterrupted, 6 ReleaseWithdrawn."
+          },
+          "atUtc": {
+            "type": "string",
+            "description": "UTC recording time.",
+            "format": "date-time"
+          },
+          "usage": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Observed usage, if reported. Absence of billing evidence does not imply zero cost.",
+                "$ref": "#/components/schemas/PromptProbeEvidence"
+              }
+            ],
+            "description": "Observed usage, if reported. Absence of billing evidence does not imply zero cost."
+          }
+        },
+        "description": "One event for an inspected operation. Only a settlement or target result carries usage."
+      },
+      "PromptEffectHistory": {
+        "required": [
+          "events",
+          "operations",
+          "unpricedOperations",
+          "totals"
+        ],
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PromptEffectEntry"
+            },
+            "description": "Events ordered by recording time."
+          },
+          "operations": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Distinct detector and direct model operations.",
+            "format": "int32"
+          },
+          "unpricedOperations": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Operations without a confirmed price or evidence of non-dispatch.",
+            "format": "int32"
+          },
+          "totals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PromptEffectTotal"
+            },
+            "description": "Estimates grouped by currency. Excludes unfinished and unpriced calls."
+          }
+        },
+        "description": "Inspection evidence. Totals are partial while any model operations have unresolved cost."
+      },
+      "PromptEffectKind": {
+        "type": "integer",
+        "description": "Scope of one model operation. Simulated detector activity belongs to a draft only. Values: 0 Detector, 1 DecisionTarget, 2 SimulatedDetector."
+      },
+      "PromptEffectStage": {
+        "type": "integer",
+        "description": "Recorded event. A successful HTTP write establishes local completion only, without receipt confirmation. Values: 0 Prepared, 1 Settled, 2 ReleaseAuthorized, 3 Suppressed, 4 ResponseWritten, 5 WriteInterrupted, 6 ReleaseWithdrawn."
+      },
+      "PromptEffectTotal": {
+        "required": [
+          "currency",
+          "estimatedCost"
+        ],
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "description": "Three-letter currency code."
+          },
+          "estimatedCost": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "description": "Sum of known, distinct operation estimates.",
+            "format": "double"
+          }
+        },
+        "description": "Recorded estimates for one currency without conversion."
+      },
+      "PromptEvidenceKind": {
+        "type": "integer",
+        "description": "Meaning of the detector result. Only Score is thresholded. Benign and Risk are decided classes. Values: 0 Unavailable, 1 Score, 2 Benign, 3 Risk, 4 NeedsReview, 5 WeakSimilarity, 6 NoFeatures, 7 Ambiguous, 8 InvalidScore, 9 UnsupportedInput, 10 Capacity, 11 Timeout."
       },
       "PromptExpectedAnswer": {
         "required": [
@@ -91488,6 +91851,18 @@
               "string"
             ],
             "description": "Provider request identifier for private billing reconciliation, if reported."
+          },
+          "evidence": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Meaning of a local detector result. Decided classes retain the original 0 or 1 for compatibility.",
+                "$ref": "#/components/schemas/PromptEvidenceKind"
+              }
+            ],
+            "description": "Meaning of a local detector result. Decided classes retain the original 0 or 1 for compatibility. Values: 0 Unavailable, 1 Score, 2 Benign, 3 Risk, 4 NeedsReview, 5 WeakSimilarity, 6 NoFeatures, 7 Ambiguous, 8 InvalidScore, 9 UnsupportedInput, 10 Capacity, 11 Timeout."
           }
         },
         "description": "Private model output, decision probability if available, observed usage and cost."
@@ -91710,6 +92085,52 @@
           }
         },
         "description": "One available model route. A server-created fingerprint binds the request to this configuration."
+      },
+      "PromptExpiredHost": {
+        "required": [
+          "datasetId",
+          "hostId",
+          "epoch",
+          "renewal",
+          "validUntilUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "datasetId": {
+            "type": "string",
+            "description": "Permanent identity of the protected dataset.",
+            "format": "uuid"
+          },
+          "hostId": {
+            "type": "string",
+            "description": "Unique host process start.",
+            "format": "uuid"
+          },
+          "epoch": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Epoch in which this lease was granted.",
+            "format": "int64"
+          },
+          "renewal": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Latest renewal sequence of the process.",
+            "format": "int64"
+          },
+          "validUntilUtc": {
+            "type": "string",
+            "description": "Lease deadline according to the database.",
+            "format": "date-time"
+          }
+        },
+        "description": "One expired host lease. Expiration alone does not establish isolation."
       },
       "PromptGalleryArchiveRequest": {
         "type": "object",
@@ -92491,6 +92912,40 @@
         },
         "description": "Manual grading event stored atomically with the revised grade."
       },
+      "PromptHostIsolation": {
+        "required": [
+          "host",
+          "kind",
+          "evidenceId"
+        ],
+        "type": "object",
+        "properties": {
+          "host": {
+            "allOf": [
+              {
+                "description": "Exact expired lease observed before isolation.",
+                "$ref": "#/components/schemas/PromptExpiredHost"
+              }
+            ],
+            "description": "Exact expired lease observed before isolation."
+          },
+          "kind": {
+            "allOf": [
+              {
+                "description": "How all outbound effects were stopped.",
+                "$ref": "#/components/schemas/PromptIsolationKind"
+              }
+            ],
+            "description": "How all outbound effects were stopped. Values: 1 ProcessStopped, 2 AllEffectsIsolated."
+          },
+          "evidenceId": {
+            "type": "string",
+            "description": "Reference to the externally verified incident record.",
+            "format": "uuid"
+          }
+        },
+        "description": "An administrator's attestation for one expired host lease."
+      },
       "PromptInput": {
         "required": [
           "channel",
@@ -92505,7 +92960,7 @@
                 "$ref": "#/components/schemas/PromptChannel"
               }
             ],
-            "description": "Entry point to simulate. Values: 0 AgentChatApi, 1 AgentRunApi, 2 AgentChat, 3 SharedAgent, 4 SharedProjectAgent, 5 SharedAgentApi, 6 SimpleChat, 7 Workflow, 8 WorkflowExternalResponse, 9 WorkflowNode, 10 Process, 11 ProcessNode, 12 ProviderRelay, 13 ProviderTest, 14 Decision, 15 Experiment."
+            "description": "Entry point to simulate. Values: 0 AgentChatApi, 1 AgentRunApi, 2 AgentChat, 3 SharedAgent, 4 SharedProjectAgent, 5 SharedAgentApi, 6 SimpleChat, 7 Workflow, 8 WorkflowExternalResponse, 9 WorkflowNode, 10 Process, 11 ProcessNode, 12 ProviderRelay, 13 ProviderTest, 14 Decision, 15 Experiment, 16 WorkbenchTranscript, 17 SpeechSynthesis."
           },
           "text": {
             "type": "string",
@@ -92550,6 +93005,10 @@
           }
         },
         "description": "Text and context to inspect. Simulation accepts explicit scope IDs. Live requests use the host's actual context."
+      },
+      "PromptIsolationKind": {
+        "type": "integer",
+        "description": "The external evidence required to retire a host that did not acknowledge closure. Values: 1 ProcessStopped, 2 AllEffectsIsolated."
       },
       "PromptModelRecommendations": {
         "type": "object",
@@ -92626,7 +93085,7 @@
                 "$ref": "#/components/schemas/PromptChannel"
               }
             ],
-            "description": "Actual application entry point. Values: 0 AgentChatApi, 1 AgentRunApi, 2 AgentChat, 3 SharedAgent, 4 SharedProjectAgent, 5 SharedAgentApi, 6 SimpleChat, 7 Workflow, 8 WorkflowExternalResponse, 9 WorkflowNode, 10 Process, 11 ProcessNode, 12 ProviderRelay, 13 ProviderTest, 14 Decision, 15 Experiment."
+            "description": "Actual application entry point. Values: 0 AgentChatApi, 1 AgentRunApi, 2 AgentChat, 3 SharedAgent, 4 SharedProjectAgent, 5 SharedAgentApi, 6 SimpleChat, 7 Workflow, 8 WorkflowExternalResponse, 9 WorkflowNode, 10 Process, 11 ProcessNode, 12 ProviderRelay, 13 ProviderTest, 14 Decision, 15 Experiment, 16 WorkbenchTranscript, 17 SpeechSynthesis."
           },
           "mode": {
             "allOf": [
@@ -92669,9 +93128,89 @@
             "type": "string",
             "description": "Observation time in UTC.",
             "format": "date-time"
+          },
+          "operationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Server-assigned operation under inspection, when available.",
+            "format": "uuid"
+          },
+          "outputKind": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Projection inspected after inference. Absent for input observations.",
+                "$ref": "#/components/schemas/PromptOutputKind"
+              }
+            ],
+            "description": "Projection inspected after inference. Absent for input observations. Values: 0 Text, 1 Decision, 2 SpeechText."
+          },
+          "probe": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Separate usage of a local decision probe, if invoked.",
+                "$ref": "#/components/schemas/PromptProbeEvidence"
+              }
+            ],
+            "description": "Separate usage of a local decision probe, if invoked."
+          },
+          "remainingMatchedRules": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Matching rules not run after an enforced rejection. Older observations have no count.",
+            "format": "int32"
+          },
+          "evidence": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Meaning of the final result, including the reason for a missing score.",
+                "$ref": "#/components/schemas/PromptEvidenceKind"
+              }
+            ],
+            "description": "Meaning of the final result, including the reason for a missing score. Values: 0 Unavailable, 1 Score, 2 Benign, 3 Risk, 4 NeedsReview, 5 WeakSimilarity, 6 NoFeatures, 7 Ambiguous, 8 InvalidScore, 9 UnsupportedInput, 10 Capacity, 11 Timeout."
+          },
+          "firstStageEvidence": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Classifier evidence that caused a cascade to request a second assessment.",
+                "$ref": "#/components/schemas/PromptEvidenceKind"
+              }
+            ],
+            "description": "Classifier evidence that caused a cascade to request a second assessment. Values: 0 Unavailable, 1 Score, 2 Benign, 3 Risk, 4 NeedsReview, 5 WeakSimilarity, 6 NoFeatures, 7 Ambiguous, 8 InvalidScore, 9 UnsupportedInput, 10 Capacity, 11 Timeout."
+          },
+          "firstStageScore": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "description": "Raw classifier score before escalation when measurable.",
+            "format": "double"
           }
         },
         "description": "Metadata about an inspection. Original content and provider responses are excluded."
+      },
+      "PromptOutputKind": {
+        "type": "integer",
+        "description": "The completed projection inspected before further use, or observed after streaming. Values: 0 Text, 1 Decision, 2 SpeechText."
       },
       "PromptPolicy": {
         "required": [
@@ -92716,8 +93255,34 @@
             "type": "string",
             "description": "Publication timestamp in UTC.",
             "format": "date-time"
+          },
+          "outputRules": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PromptRule"
+            },
+            "description": "Explicit output controls. Absent for input-only revisions."
+          },
+          "publicationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Publication operation ID, absent for the initial policy and revisions published before operation tracking.",
+            "format": "uuid"
+          },
+          "isolations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PromptHostIsolation"
+            },
+            "description": "Host isolation records confirmed by the publisher with this revision."
           }
         },
+        "additionalProperties": false,
         "description": "An immutable policy revision with its authenticated publisher."
       },
       "PromptPolicyDraft": {
@@ -92752,9 +93317,110 @@
               "$ref": "#/components/schemas/PromptRule"
             },
             "description": "All rules to publish together."
+          },
+          "outputRules": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PromptRule"
+            },
+            "description": "Explicit output controls. Supply an empty list to remove existing output rules."
+          },
+          "publicationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Optional operation ID for recovering the outcome of the same publication after a lost response.",
+            "format": "uuid"
+          },
+          "isolations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PromptHostIsolation"
+            },
+            "description": "Optional administrator attestations for stopped or isolated expired hosts. Not valid for simulation."
           }
         },
+        "additionalProperties": false,
         "description": "An entire replacement policy. A revision is effective only after publication."
+      },
+      "PromptProbeEvidence": {
+        "required": [
+          "operationId",
+          "outcome"
+        ],
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "description": "Detector operation identifier in provider history.",
+            "format": "uuid"
+          },
+          "outcome": {
+            "allOf": [
+              {
+                "description": "Observed hand-off or result.",
+                "$ref": "#/components/schemas/PromptProbeOutcome"
+              }
+            ],
+            "description": "Observed hand-off or result. Values: 0 NotSent, 1 Capacity, 2 DeliveryUnknown, 3 InvalidResponse, 4 Completed."
+          },
+          "inputTokens": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Reported input tokens.",
+            "format": "int32"
+          },
+          "cachedInputTokens": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Reported cached input tokens, included in input tokens.",
+            "format": "int32"
+          },
+          "outputTokens": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Reported output tokens.",
+            "format": "int32"
+          },
+          "estimatedCost": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "description": "Price estimated using the tariff at invocation.",
+            "format": "double"
+          },
+          "currency": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Currency of the estimate."
+          }
+        },
+        "description": "Accounting for one local detector operation. Missing usage and prices are unknown."
+      },
+      "PromptProbeOutcome": {
+        "type": "integer",
+        "description": "Outcome at the local detector transport boundary. Values: 0 NotSent, 1 Capacity, 2 DeliveryUnknown, 3 InvalidResponse, 4 Completed."
       },
       "PromptProtection": {
         "type": "integer",
@@ -92852,7 +93518,7 @@
             "items": {
               "$ref": "#/components/schemas/PromptChannel"
             },
-            "description": "Explicit application entry points. Values: 0 AgentChatApi, 1 AgentRunApi, 2 AgentChat, 3 SharedAgent, 4 SharedProjectAgent, 5 SharedAgentApi, 6 SimpleChat, 7 Workflow, 8 WorkflowExternalResponse, 9 WorkflowNode, 10 Process, 11 ProcessNode, 12 ProviderRelay, 13 ProviderTest, 14 Decision, 15 Experiment."
+            "description": "Explicit application entry points. Values: 0 AgentChatApi, 1 AgentRunApi, 2 AgentChat, 3 SharedAgent, 4 SharedProjectAgent, 5 SharedAgentApi, 6 SimpleChat, 7 Workflow, 8 WorkflowExternalResponse, 9 WorkflowNode, 10 Process, 11 ProcessNode, 12 ProviderRelay, 13 ProviderTest, 14 Decision, 15 Experiment, 16 WorkbenchTranscript, 17 SpeechSynthesis."
           },
           "mode": {
             "allOf": [
@@ -92971,6 +93637,7 @@
             "format": "uuid"
           }
         },
+        "additionalProperties": false,
         "description": "A published rule applies to all selected channels and every specified identity constraint."
       },
       "PromptSafetyLabel": {
@@ -93044,6 +93711,18 @@
               }
             ],
             "description": "Synthetic input with channel and optional scope identifiers."
+          },
+          "outputKind": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Select an output projection to simulate output rules instead of input rules.",
+                "$ref": "#/components/schemas/PromptOutputKind"
+              }
+            ],
+            "description": "Select an output projection to simulate output rules instead of input rules. Values: 0 Text, 1 Decision, 2 SpeechText."
           }
         },
         "description": "An unpublished policy and a synthetic request to evaluate against it."
@@ -93446,6 +94125,15 @@
               }
             ],
             "description": "Quality on the held-out examples."
+          },
+          "modelVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Version of the classifier and its feature and scoring semantics. Zero identifies a legacy report.",
+            "format": "int32"
           }
         },
         "description": "Immutable local training result and evaluation counts."

@@ -6,19 +6,19 @@ for the API skills. Use the live document when a target host has a different ver
 ## Current snapshot
 
 - [Unmodified OpenAPI bytes](references/candoitall-web.openapi.json) and [provenance](manifest.json).
-- CanDoItAll `codex/prompt-firewall-api`, clean commit `a88452be4abe6025b681a2138dc24c078864dd16`.
-- Source tree `657c4c6fd19312dd861ac2b307a0b21899c2647f`. The manifest records the two dependency revisions, assembly hash and Linux runtime image.
+- CanDoItAll `codex/firewall-decision-review`, clean commit `347fe83aa6e28870c342014c1b591eb9ea419a4e`.
+- Source tree `a9c9355cd1b6382e55edbdb373fe7d654dc9434a`. The manifest records both dependency revisions, assembly hash and Linux runtime image.
 - SDK 11.0.101 produced a portable Release publication. LinuxHeadless and WindowsHeadless used runtime 11.0.1.
 - Development, synthetic InMemory state, McpToolHost worker policy. API, OpenAPI, Swagger, JWT, user authentication and access management were enabled. The separate prompt firewall management window was closed.
-- Canonical `http://localhost:5032` inside a network-none container, with no published ports.
-- Both anonymous document routes agreed byte for byte per host at `2026-12-22T19:47:25Z`. Only the `servers` array differed across hosts.
-- OpenAPI 3.2.0 contains **360 paths, 408 operations and 1,297 schemas**.
-- The 4,989,995-byte export has SHA-256 `5200AB26FCA62F69C64C4AB20F8685D83A69AC7B44BE8B99F3F9913303BEF6B0`.
+- Canonical `http://localhost:5032` inside a network-none container, with no published ports. Windows used `http://127.0.0.1:64711`.
+- Both anonymous document routes agreed byte for byte per host at `2026-12-23T23:48:33Z`. Only the `servers` array differed across hosts.
+- OpenAPI 3.2.0 contains **362 paths, 410 operations and 1,309 schemas**.
+- The 5,017,854-byte export has SHA-256 `077CF3B9734B3667C91E1DFF0F1E387132FE07F70330B1A34BEC6369AF2B06EC`.
 
-The December 22 snapshot retains all December 16 method and path pairs, including
-operation IDs where supplied. It adds prompt firewall management, prompt history,
-private test suites, experiments and standalone decision inference. See the
-[partner migration matrix](references/partner-api-migration.md) for client guidance.
+The current snapshot retains the December 22 method and path pairs and their
+operation IDs where supplied. It adds expired firewall host discovery and
+inspection effects. Check the [partner migration matrix](references/partner-api-migration.md)
+for request validation, output controls, decision recovery and voice changes.
 
 The validator checks 27 route families and all 20 documented operation sets
 against the export and skill appendices. The snapshot includes Development

@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "source": {
     "repository": "CanDoItAll",
-    "commit": "a88452be4abe6025b681a2138dc24c078864dd16",
-    "tree": "657c4c6fd19312dd861ac2b307a0b21899c2647f",
+    "commit": "347fe83aa6e28870c342014c1b591eb9ea419a4e",
+    "tree": "a9c9355cd1b6382e55edbdb373fe7d654dc9434a",
     "workingTreeClean": true,
-    "branch": "codex/prompt-firewall-api",
+    "branch": "codex/firewall-decision-review",
     "dependencies": [
       {
         "repository": "CanDoItAll.Components",
@@ -22,7 +22,7 @@
     ],
     "webProject": "src/App/CanDoItAll.Web/CanDoItAll.Web.csproj",
     "environment": "Development",
-    "generatedUtc": "2026-12-22T19:47:25Z",
+    "generatedUtc": "2026-12-23T23:48:33Z",
     "runtimeDocumentPaths": [
       "/openapi/v1.json",
       "/swagger/v1/swagger.json"
@@ -43,30 +43,30 @@
     "buildTarget": "dotnet publish -c Release -p:UseAppHost=false -p:UseLocalCanDoItAllLibraries=true",
     "sdkVersion": "11.0.101",
     "runtimeVersion": "11.0.1",
-    "webAssemblySha256": "12D67D00086DFD5047B151B73C46D5F0734010D254BE156EF99D724B550072A6",
+    "webAssemblySha256": "A7DF4675D477EA8CD4EA15ED9C433F03CDF5466933ED3F2934DD353908838960",
     "crossPlatformComparison": {
       "runtimeProfile": "WindowsHeadless",
-      "captureUrl": "http://127.0.0.1:61921",
-      "sha256": "B02F898D3020F952FA9F3CEFD2CDA0BF3862A7130E5EA9AD41B075F993C3AF7B",
+      "captureUrl": "http://127.0.0.1:64711",
+      "sha256": "034216B979D4C43B116BAF4FE01319B805A228AB7D32A57F47C95A00E285B04D",
       "allowedDifferences": [
         "servers"
       ],
       "passed": true,
-      "sourceCommit": "a88452be4abe6025b681a2138dc24c078864dd16",
+      "sourceCommit": "347fe83aa6e28870c342014c1b591eb9ea419a4e",
       "runtimeVersion": "11.0.1"
     }
   },
   "artifact": {
     "file": "references/candoitall-web.openapi.json",
-    "sha256": "5200AB26FCA62F69C64C4AB20F8685D83A69AC7B44BE8B99F3F9913303BEF6B0",
+    "sha256": "077CF3B9734B3667C91E1DFF0F1E387132FE07F70330B1A34BEC6369AF2B06EC",
     "openapiVersion": "3.2.0",
     "documentTitle": "CanDoItAll.Web | v1",
     "documentVersion": "1.0.0",
     "serverUrl": "http://localhost:5032",
-    "pathCount": 360,
-    "operationCount": 408,
-    "schemaCount": 1297,
-    "byteCount": 4989995
+    "pathCount": 362,
+    "operationCount": 410,
+    "schemaCount": 1309,
+    "byteCount": 5017854
   },
   "routeFamilies": [
     {
@@ -141,8 +141,8 @@
     },
     {
       "prefix": "/api/prompt-firewall",
-      "pathCount": 5,
-      "operationCount": 7
+      "pathCount": 7,
+      "operationCount": 9
     },
     {
       "prefix": "/api/prompt-gallery",
@@ -1922,6 +1922,16 @@
           "method": "GET",
           "path": "/api/prompt-firewall/observations",
           "operationId": "ListPromptInspections"
+        },
+        {
+          "method": "GET",
+          "path": "/api/prompt-firewall/observations/{inspectionId}/effects",
+          "operationId": "ListPromptInspectionEffects"
+        },
+        {
+          "method": "GET",
+          "path": "/api/prompt-firewall/expired-hosts",
+          "operationId": "ListExpiredPromptPolicyHosts"
         },
         {
           "method": "POST",
