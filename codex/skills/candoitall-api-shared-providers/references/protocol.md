@@ -82,6 +82,15 @@ Missing usage remains unavailable/partial. A model without `price` is unpriced; 
 free only when `price.isExplicitlyFree` is true. Invocation price provenance is frozen and
 is not rewritten by later catalog edits.
 
+The publisher can inspect relay input independently of the consumer. Keep
+identity, model, endpoint and credential stable while diagnosing an interruption.
+A 429 can come from an inspection queue, shared capacity or upstream rate
+limiting. It gives no guarantee that prior inspections were free. A disconnect
+may leave a live upstream transfer until the response body is closed. Keep its
+usage separate from content delivery. A provisional usage frame alone cannot
+prove final cost or a successful response. A direct decision key has no replay
+semantics on these routes.
+
 ## Source network policy
 
 HTTPS public destinations are the default. HTTP loopback is allowed for local

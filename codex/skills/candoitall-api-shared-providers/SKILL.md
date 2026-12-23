@@ -66,6 +66,10 @@ for streams. Do not replay blocked content via another provider. For authorized
 diagnostics, ask the publisher's administrator to check the rule and revision
 in [firewall observations](../candoitall-api-prompt-firewall/SKILL.md).
 Shared catalog and invoke permissions do not permit that inspection.
+Relay rules cover publisher input. They cannot substitute for the consumer's
+output checks. A caller-provided context reference cannot attest to a remote
+project, principal or local decision approval. Retain the publisher request ID
+for [delivery and cost reconciliation](references/protocol.md#streaming-and-failures).
 
 ## Attribution and history
 

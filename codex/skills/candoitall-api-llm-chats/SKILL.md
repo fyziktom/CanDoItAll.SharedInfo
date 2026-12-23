@@ -43,7 +43,11 @@ A model name alone does not establish eligibility. The wire protocols are
 Ollama (0), OpenAI (1) and schema-constrained StructuredChat (2).
 
 Send `target`, nonblank `input` of at most 32768 characters, optional
-`instructions` and 1 to 64 `questions` with unique `id` and nonblank `text`.
+`instructions` of at most 4096 characters and 1 to 64 `questions` with unique
+`id` and nonblank `text`. Reject null targets and null collection entries locally.
+Use 1–64 ASCII letters, digits, dots, hyphens or underscores for question and
+option IDs. Keep each question text, criterion and option description within
+4096 characters and their combined size within 65536 characters.
 By default only verified local targets are eligible. Use `allowExternal: true`
 only with authorization to transfer this data and accept applicable charges.
 
@@ -54,10 +58,38 @@ only with authorization to transfer this data and accept applicable charges.
 | Score (2) | Supply 2 to 10 ordered levels as options. | `score` on a zero-based scale |
 
 Check the target's supported question types. Read answers by question ID.
-No substitute protocol is tried. Check usage and cost when returned. A new request
-can incur a second charge. After an interruption or 503, reconcile any available
-provider history before retrying. A 422 can be a prompt policy refusal or provider
-refusal. Check the error code before acting. Do not bypass an active policy.
+Check usage, currency and estimated cost when available. An input policy can
+inspect the combined input, instructions, questions, criteria and options.
+An output policy can withhold the completed answers after a paid call.
+
+### Direct decision recovery
+
+Each POST without a key can execute independently, even with identical input.
+With a registered credential, send exactly one optional `Idempotency-Key` header
+containing a fresh nonzero UUID in D format. Save the key before sending.
+Keep the same credential, dataset, authorization context and request, including
+question order. A different credential has a separate key space. A malformed key
+can return 400 `decisions.invalid-key`. A caller without a registered credential
+cannot use the header, even on a host with open execution.
+
+To investigate a lost response, an authorized caller can repeat the identical
+keyed POST. If no claim exists this can start work. An existing claim returns
+409 and schedules no additional inspection or inference. The stored metadata
+cannot replay the answer. There is no separate status GET. Inspect
+`errors[].code` in the API error envelope.
+
+| Status and code | Interpretation |
+| --- | --- |
+| 409 `decisions.in-progress` | The original admission is still pending. The 35-minute pending window is a reconciliation threshold, never permission to reuse the key. |
+| 409 `decisions.idempotency-conflict` | The key is bound to a different request or authority. Stop and check the original command. |
+| 409 `decisions.already-completed` | The operation completed. The client may still have missed the response. |
+| 409 `decisions.result-withheld` | A request or result could not be released. This can also arise on the first, unkeyed POST after model work. |
+| 409 or 503 `decisions.reconciliation-required` | Audit or delivery is unconfirmed. Reconcile the original operation and provider history. |
+| 422 | Check the code for input policy rejection, uncertainty or provider refusal. Do not route around the decision. |
+| 429 or other 503 | Capacity, unavailable policy or an execution failure can follow a paid inspection. Check the code and evidence before any new work. |
+
+Never rotate the key or retry automatically on an interruption, unknown delivery
+or withheld output. A new operation can incur another charge.
 
 ## Decision presets
 
@@ -162,9 +194,17 @@ Generate a new non-empty GUID for every turn; it is the idempotency key and beco
 and turn identifier. Resending the same `operationId` with the same conversation,
 `expectedTranscriptRevision` and `message` returns the recorded operation (202, `replayed: true`)
 without calling the provider again. Different content under the same id returns 409
-`llm-chat.operation-id-conflict`. After a lost response, resend the identical request; a new id
-could duplicate the turn. After a `failed` or `cancelled` turn, read the conversation and send a
-new turn with a new id.
+`llm-chat.operation-id-conflict`. After a lost response, use the original ID and identical
+request. A new identifier is a separate, potentially paid turn. After a failed or cancelled
+turn, reconcile the current operation and conversation before intentionally starting another.
+
+Input inspection can reserve the ID and incur cost **before** a 202. On 409
+`llm-chat.prompt-admission-pending`, wait and check the same command. For
+`llm-chat.prompt-reconciliation-required` after an uncertain inspection or 35 minutes,
+reconcile manually. A 409 `llm-chat.authorization-changed` requires checking current
+permission. Check the code on 422 for input rejection or an unusable pinned
+provider selection. Distinguish 429 capacity from a 503 unavailable check.
+Recheck read and execution permissions even if the policy is disabled.
 
 Successful admission returns `202 Accepted`, a `Location` header, and the operation resource. The HTTP
 request does not own provider execution. Follow the durable status resource or its event stream.
@@ -190,6 +230,9 @@ a bearer token in an SSE query parameter.
 An invalid or conflicting cursor returns 400 with the general `errors` envelope
 (`llm-chat.stream-cursor-invalid`). `stream.gap` carries `snapshotUrl`, the operation status URL
 to read. Delta text is provisional until `llm.operation.succeeded`.
+With enforced output inspection a reply may be held until the entire projection
+passes. Do not infer a stalled or unpaid operation from an absence of deltas.
+Follow the authorized terminal status before using content or starting new work.
 
 ## Authorization And Failures
 

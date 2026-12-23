@@ -149,8 +149,9 @@ Limit input text to 32768 characters per row and 16 million in total. Use a fami
 name up to 120 characters and a language tag up to 20. Use approved, sanitized
 samples. Keep secrets and private user conversations out of the training data.
 
-Keep the returned classifier ID, model version and corpus digest. Compare
-calibration and held-out results, including unresolved examples, before
-selecting the classifier in a new revision. Training alone does not change policy.
+Keep the returned classifier ID, `modelVersion` and corpus digest. Compare
+calibration and held-out results before selecting the classifier in a new revision.
+Report `unresolved` labelled examples separately from ambiguous labels. Neither
+belongs in the four confusion counts. Training alone does not change policy.
 `GET /api/prompt-firewall/classifiers` returns the 25 most recent reports without
 training text. After a lost response check that list before creating another model.

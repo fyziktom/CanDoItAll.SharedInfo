@@ -1,9 +1,8 @@
 # Public voice API
 
-These additive routes reuse the engine's workspace voice settings and
-`IAgentVoiceService`; they do not start an agent run. They are present in source
-commit `a59e3af7dcba28b7c0bf4a7450898d468a7d6fc3` and the shared snapshot. Verify
-the target's live OpenAPI when its version differs.
+These routes use workspace voice settings and `IAgentVoiceService` independently
+of agent runs. Verify the target's live OpenAPI before assuming support for
+capacity or policy errors.
 
 With authorization enabled, both require `api.agents.execute` or compatible `api`.
 Agent read/write scopes alone are insufficient. Keep tokens server-side and use
@@ -21,6 +20,11 @@ be an independently decodable audio file. Arbitrary encoded-stream fragments are
 not independent files. Do not mix fields or send extra text fields, duplicate
 `file` parts, or empty files.
 
+For a single browser recording, wait for the final MediaRecorder event, combine
+all data events in order and submit the resulting recording as one `file`.
+Reserve repeated `chunks` for distinct complete recordings. Inspect the inline
+multipart body of this operation when generating a client.
+
 The combined audio limit is 25 MiB (26,214,400 bytes); the entire request allows
 another 64 KiB for multipart overhead. Supply matching extensions and media types:
 
@@ -37,9 +41,10 @@ Media-type parameters are accepted. Do not use an HTTP client's default
 `application/octet-stream` for the audio part. Uploaded filenames are replaced
 with generated names before dispatch. The provider validates audio decoding.
 
-Success is JSON `{text, model}`. Chunks are sent sequentially; trimmed transcripts
-are joined by line breaks. A later failure returns an error with no partial
-transcript; earlier provider calls may already have incurred cost. Let users edit
+Success is JSON `{text, model}`. Chunks are sent sequentially. Trimmed transcripts
+are joined by line breaks. Eligibility is checked again during execution. A later
+failure withholds the entire transcript. Earlier provider calls may already have
+incurred cost. Let users edit
 the transcript before treating it as their instruction. Text-only workflows should
 submit the text directly without microphone permission or transcription.
 
@@ -59,10 +64,16 @@ its conversations. Omitting it uses workspace-level speech. `Guid.Empty` is inva
 Optional `voiceId` overrides the agent preference, then the workspace default.
 Accepted IDs: `alloy`, `ash`, `ballad`, `coral`, `echo`, `fable`, `nova`, `onyx`,
 `sage`, `shimmer`, `verse`, `marin`, `cedar`. The existing speech preprocessor can
-omit technical identifiers and include an omission notice. The workspace chooses
-the model and format; PCM is wrapped as WAV. Success is raw audio bytes with a
-playback content type, without a JSON/base64 wrapper. Disclose AI-generated speech
-to listeners.
+omit technical identifiers and include an omission notice. A
+[SpeechSynthesis output rule](../../candoitall-api-prompt-firewall/references/rules.md#output-controls)
+can inspect this prepared text before any speech transfer. A revoked permission,
+changed setting or policy denial can also prevent release after a paid transfer.
+
+The workspace chooses the model and format. Success is raw audio bytes with a
+validated playback type. Expect `audio/mpeg` for MP3, `audio/ogg; codecs=opus`
+for Opus, `audio/aac` for AAC and `audio/flac` for FLAC. Both WAV and raw 24 kHz
+mono PCM settings return a WAV container as `audio/wav`. Never wrap this response
+again or treat it as raw PCM. Disclose AI-generated speech to listeners.
 
 ## Settings, failures and lifecycle
 
@@ -76,11 +87,12 @@ profiles are blocked. Do not silently switch models, providers or protocols.
 | --- | --- |
 | 400 `agents.voice-input-invalid` | Correct the documented fields, limits or declared audio format. |
 | 401 / 403 | Establish valid execute authority; do not broaden grants automatically. |
-| 403 `agents.voice-access-denied` | Respect the selected agent's disabled voice permission. |
+| 403 `agents.voice-access-denied` | Check voice access, current settings and policy. Do not reroute denied text. |
 | 404 `agents.voice-agent-not-found` | Select an existing non-template agent. |
 | 409 `agents.voice-disabled` | Enable the intended workspace operation through authorized configuration. |
 | 409 `agents.voice-capability-unavailable` | Select a supported native OpenAI Chat profile/driver. |
-| 503 `agents.voice-provider-unavailable` | Check provider configuration/health; it may be missing, disabled, failing or returning empty output. |
+| 429 `agents.voice-capacity` | Audio input capacity is exhausted. Wait for available capacity before a new upload. |
+| 503 `agents.voice-provider-unavailable` | Check provider health, configuration and payload format. Empty, nonaudio or mismatched responses can fail after paid work. |
 
 Framework body-size, content-type and binding rejections may return 400, 413 or 415
 without this voice-specific envelope. Handle HTTP status first. For oversized

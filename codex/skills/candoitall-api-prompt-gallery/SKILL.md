@@ -118,6 +118,18 @@ Use `/api/prompt-gallery/test-suites/experiments`. Provider calls also need
    to stop pending work. Dispatched calls can still complete or incur charges.
    Continue reconciling a remote job until terminal.
 
+The Experiment channel can inspect the input and, separately, the completed
+text or normalized decision before release. A withheld or interrupted result
+may contain only accounting metadata. Keep reported token counts, `costUsd`
+and `providerRequestId` in the private reconciliation context. An empty text
+field in such a record is no model answer to grade. Never turn a missing price
+into zero or start another paid call to recover a withheld answer.
+
+Read `evidence` together with the detector's `riskScore`. A decided class can use
+0 or 1 for compatibility. A weak match, missing features and an ambiguous result
+need review. Compare them separately from the provider's predicate `probability`.
+See [evidence and output rules](../candoitall-api-prompt-firewall/references/rules.md).
+
 Experiments cannot activate a firewall. For administrative rule simulation or
 publication use the [prompt firewall skill](../candoitall-api-prompt-firewall/SKILL.md).
 

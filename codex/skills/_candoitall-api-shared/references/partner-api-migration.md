@@ -1,5 +1,27 @@
 # Partner API Migration Matrix
 
+## Migrating from the December 22 prompt controls
+
+Regenerate from the target's live contract and test the old client's serialized
+requests before enabling writes. Preserve the original dataset, credentials,
+operation identifiers and command bodies for recovery. Treat a new POST after
+unknown delivery as potentially billable.
+
+| Earlier client assumption | Current behavior | Client change |
+| --- | --- | --- |
+| A firewall read can be echoed as the next write | Policies, drafts and rules reject unknown properties. A draft requires explicit `expectedRevision`, `enabled`, `reason` and `rules`. | Construct a draft, carry forward both rule lists and omit read-only properties. Test missing, null and empty `outputRules` against a policy with output controls. Only an explicit empty list removes them. |
+| Any management token can unblock publication | `GET /api/prompt-firewall/expired-hosts` and a publication containing host isolation attestations require a human administrator inside the window. A stale or incompatible host can prevent publication. | Follow the [isolation procedure](../../candoitall-api-prompt-firewall/references/rules.md#recover-publication-after-host-loss). Treat 503 on policy read, simulation or publication as unavailable or unconfirmed. Use a stable `publicationId` for the same reviewed publication. |
+| Every check produces a numeric score and one price | Channel values 16 and 17 cover workbench transcripts and speech synthesis. `outputKind` distinguishes output from input. Classifier reports include `modelVersion` and separate `unresolved` counts. Detector evidence, first-stage scores and probe cost can be absent. | Preserve nullable and unknown evidence. Read [inspection effects](../../candoitall-api-prompt-firewall/references/rules.md#read-inspection-effects) for distinct operations and partial currency totals. Never use a missing score as zero risk. |
+| Repeating a decision retrieves the original answer | Unkeyed requests remain independent. A registered caller can send an optional UUID `Idempotency-Key` on `POST /api/decisions`. A previous claim yields 409 without answer replay. | Preserve the original key and authority. Branch on [decision error codes](../../candoitall-api-llm-chats/SKILL.md#direct-decision-recovery), including 409 or 503 for uncertain delivery. |
+| No model charge is possible before a turn or run appears | [Simple Chat](../../candoitall-api-llm-chats/SKILL.md) and [agent activity](../../candoitall-api-agents/SKILL.md) can reserve supplied IDs before inspection. Input checks can cost money. A result can be withheld after provider work. | Check the existing operation under current authority. Test 409 pending or reconciliation, 422 rejection, 429 capacity and 503 unavailability. A stream ending without success remains incomplete. |
+| A private experiment always returns gradable content | A retained record can contain only billing evidence. Detector evidence can distinguish decided classes from measured scores. | Keep [experiment](../../candoitall-api-prompt-gallery/SKILL.md#private-experiments) charges and reviewable answers separate. |
+| A browser data event is one recording | A multipart chunk must decode independently. Transcription can reject capacity with 429. Synthesis can be denied by speech policy or fail on incompatible media. | Generate multipart bindings from the operation's inline schema. Send a single assembled recording or full independent files. Verify the [voice playback type](../../candoitall-api-agents/references/voice-api.md#speech), especially WAV for PCM. |
+
+Verify access to firewall management under a valid window, after closure and
+after credential revocation. Exercise the generated client's handling of omitted
+fields separately from explicit null, zero, false and empty arrays. A client
+that cannot preserve a newer rule field must stop before full replacement.
+
 ## December 22, 2026 prompt controls and decision inference
 
 The new export uses OpenAPI 3.2.0. Check generator support before updating clients.
@@ -7,7 +29,7 @@ All 386 existing method and path pairs are unchanged, including the operation ID
 where supplied. The 22 additions fall into three groups.
 
 - [Prompt firewall administration](../../candoitall-api-prompt-firewall/SKILL.md)
-  has seven operations. Discover `promptFirewallManagementEnabled` and
+  introduced seven operations in that export. Discover `promptFirewallManagementEnabled` and
   `promptFirewallManagementUntilUtc` on the access status response. Treat missing
   fields as unknown. A published schema does not imply that management is open.
   Simulate with `PromptSimulationRequest` and inspect `PromptSimulationResult`.

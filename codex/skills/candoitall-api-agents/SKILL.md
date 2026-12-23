@@ -73,6 +73,8 @@ The tool uses a separate decision target while the agent retains its main model
 and approval requirements.
 
 Provider test chat can be denied by the local input policy or the shared provider.
+Supply valid roles and non-null message contents. The inspected context includes
+the effective system prompt, ordered role-labelled history and the new prompt.
 For HTTP 422, check whether the input was rejected or unresolved. A 429 can indicate
 inspection capacity pressure. A 503 can signal a failed check or unavailable profile.
 For a stream inspect the terminal event even after HTTP 200.
@@ -185,14 +187,28 @@ must be equal. An invalid or conflicting cursor returns HTTP `400` with
 longer available. In either case, query durable execution-run detail and evidence
 routes before relying on later notifications.
 
-Agent activity retention and operation identity are bounded, host-local, and scoped
+The replayable activity stream is bounded, host-local, and scoped
 to the current database profile, profile generation, and workspace. A profile switch
 cancels active readers. Reconnect against the active profile and rebuild state from
 durable run APIs; do not carry an operation cursor across a profile switch or process
 restart.
 
-An activity operation id is correlation, not an idempotency key or authorization
-credential. API authorization still gates every route.
+For chat and run starts, a supplied `activityOperationId` can already be reserved
+in the dataset **before** prompt inspection. The JSON and same-request SSE forms
+share the admission check. Keep a fresh UUID for each intended operation across
+both chat and run starts. The claim can outlive stream retention. Current
+authorization still gates every route. An activity ID cannot replay a command
+answer or grant access.
+
+| HTTP 409 code | Recovery |
+| --- | --- |
+| `agents.execution-operation-pending` | Wait for the original admission. Check its stream and durable run evidence when available. |
+| `agents.execution-operation-duplicate` | This ID was used. Look up the original operation instead of repeating the command. |
+| `agents.execution-operation-conflict` | Verify the caller, route and command. Never repurpose the ID. |
+| `agents.execution-operation-reconciliation-required` | Delivery is uncertain or admission is still unresolved after 35 minutes. Reconcile manually. |
+
+An unknown or evicted stream cannot prove that no inspection or paid work took
+place. Do not submit another activity automatically, including after restart.
 
 This is local/basic fan-out, not a high-volume event broker. Use one external
 subscriber per operation where practical, and do not route token-rate or
@@ -200,13 +216,12 @@ thousands-of-subscriber workloads through the in-process activity stream.
 
 `POST /api/agents/providers/{providerId}/chat-completions/stream` resolves the
 provider profile before starting SSE. An unknown profile returns normal HTTP `404`
-with `providers.not-found` and no SSE frames. For a known profile it emits accepted,
+with `providers.not-found` and no SSE frames. For an authorized, admitted request it emits accepted,
 starts the provider invocation, emits running only after that invocation starts, and
 then emits completed or failed. A synchronous start failure therefore emits accepted
 and failed without running. The completed event contains the full response. The
-provider driver contract does not currently expose token deltas, so do not interpret
-this route as token streaming. This is a same-request status stream, not a separately
-resumable operation stream.
+route reports invocation status and the final answer. It exposes no token deltas
+or independently resumable activity stream.
 
 ### Safe Approvals And Attachments
 
