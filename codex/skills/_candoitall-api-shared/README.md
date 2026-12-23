@@ -36,6 +36,14 @@ Use the snapshot when the target matches the recorded commit and exposure config
 Otherwise its live document is authoritative. Never infer HTTP administration from `api`,
 legacy `api.tokens.issue`, a claimed role or an administrator-looking subject.
 
+Before repeating an inference, check the
+[operation-specific recovery rules](references/conditional-operations.md#prompt-firewall-and-experiments).
+A [direct decision](../candoitall-api-llm-chats/SKILL.md#direct-decisions)
+can retain a claim without retaining an answer. A firewall
+[publication](../candoitall-api-prompt-firewall/SKILL.md#publish-and-verify)
+can return a previously committed revision. A voice request can incur costs even
+when [the client receives no audio or transcript](../candoitall-api-agents/references/voice-api.md).
+
 The installer includes underscore support packages by default. For an exact API-skill
 subset, include `_candoitall-api-shared` with the desired skill packages.
 

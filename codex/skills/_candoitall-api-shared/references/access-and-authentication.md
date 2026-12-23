@@ -82,8 +82,9 @@ capabilities are independent; requesting execution does not grant read access.
 | Workflows | `api.workflows.read`, `api.workflows.write`, `api.workflows.execute`; durable external responses and response-operation reads require exact `api.workflows.respond` |
 | Processes | `api.processes.read`, `api.processes.write`, `api.processes.execute`; launch/check, launch, dispatch, cancel and rework use execute |
 | Prompt Gallery | `api.prompts.read`, `api.prompts.write`. Private suite mutations require both. Provider experiments also require `api.llm-chats.execute`. |
-| Prompt firewall management | Open management window plus a registered administrator session or registered machine token explicitly granted `api.prompt-firewall.manage`. Ordinary user accounts cannot receive this grant. |
-| Direct decisions | `api.llm-chats.execute` |
+| Prompt firewall policy, history, effects, simulation and training | Open management window plus a registered administrator session or registered machine token explicitly granted `api.prompt-firewall.manage`. Ordinary user accounts cannot receive this grant. |
+| Expired firewall hosts and publication with nonempty `isolations` | Open window and a current human administrator session. A machine grant cannot list or retire hosts. |
+| Direct decisions | `api.llm-chats.execute`. The optional `Idempotency-Key` additionally requires a registered credential. A replacement credential has a different key space. |
 | CRM/HR | `api.crm-hr.read`, `api.crm-hr.write` |
 | Plugins | `api.plugins.read`, `api.plugins.write` |
 | Workspace settings | `api.settings.workspace.read`, `api.settings.workspace.write` |

@@ -22,6 +22,12 @@ administrator manages access; business operations use separately granted capabil
   The default is closed, independently of account management. Use an administrator
   session or a dedicated registered machine token explicitly granted
   `api.prompt-firewall.manage` while the window is open.
+  Only a human administrator session can list `/api/prompt-firewall/expired-hosts`
+  or attest to host isolation during publication. Recheck access after any
+  interruption. Closing the window leaves the last committed policy in effect.
+- Keep the registered credential and dataset fixed when recovering a keyed
+  [decision](../candoitall-api-llm-chats/SKILL.md#direct-decisions).
+  A different credential creates a separate operation namespace.
 - Swagger and its documents are anonymous when enabled. Use HTTPS and **Authorize** with
   a raw JWT to call protected operations. Swagger's **Logout** clears its authorization;
   the API logout operation revokes the current session.

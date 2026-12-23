@@ -11,14 +11,30 @@ Check `GET /api/access/status` before using the
 [prompt firewall API](../../candoitall-api-prompt-firewall/SKILL.md).
 A disabled management window blocks even policy reads. Never try to open it
 through the API. Simulate the full draft first. Publish with the revision read
-from the owning host. A stale revision returns 409. After a timeout, check the
-current policy and history before proposing another change. Ask the administrator
+from the owning host. Include input and output rules. Save a fresh `publicationId`
+UUID with each reviewed draft before its first submission. A stale revision
+returns 409. After a timeout or 503, check current policy and history. An identical
+submission with the same publisher and ID can recover the recorded revision.
+Confirm which revision is active before proposing another change. Ask the administrator
 to close the window when finished and verify closure separately from enforcement.
 
 [Private suites and experiments](../../candoitall-api-prompt-gallery/SKILL.md)
 use their owner's permissions independently of this management window. Preserve
 the suite revision, publication version and run ID. Read the run after an
 interruption before advancing or retrying work that may incur provider charges.
+
+## Inference recovery
+
+| Request | What survives a lost response | Safe next step |
+| --- | --- | --- |
+| [Direct decision](../../candoitall-api-llm-chats/SKILL.md#direct-decisions) | An optional `Idempotency-Key` claim stores status and identifiers. Without a key each POST can start fresh work. | With the same registered credential, dataset and key, an identical POST can report a prior outcome via 409. If there was no claim it can execute. Answers are never replayed. |
+| [Simple Chat](../../candoitall-api-llm-chats/SKILL.md#event-replay) | The turn's `operationId` identifies a durable operation. | Read status and committed events with current permissions. Use the original ID and command for admission recovery. |
+| [Agent activity](../../candoitall-api-agents/SKILL.md) | An activity identifier can already be reserved before execution starts. | Check activity and run evidence with the original caller. Changing transport or generating another ID can duplicate work. |
+| [Voice](../../candoitall-api-agents/references/voice-api.md) | There is no durable transcript or speech replay from the voice endpoints. | Check for partial provider work before a user-authorized repeat. |
+
+HTTP 429 can concern one step after earlier paid work. A provider timeout, 503
+or failed response write can leave delivery uncertain. Avoid automatic retries
+and automatic changes of credentials, key, protocol or provider.
 
 ## Project definitions and lifecycle
 

@@ -32,3 +32,15 @@ model calls go to that provider's publisher. A publisher can apply a
 and observations on the host that owns the rule. See the
 [prompt firewall skill](../../candoitall-api-prompt-firewall/SKILL.md) and the
 [operator guide](https://github.com/fyziktom/CanDoItAll/blob/development/docs/architecture/remote-instance-connections.md#operator-steps).
+
+Keep the consumer's operation ID and the publisher's model operation distinct.
+An interrupted relay or an unavailable publisher can leave a paid transfer with
+unknown cost. Check the final stream event, current authorization and the
+[publisher's response contract](../../candoitall-api-shared-providers/references/protocol.md#streaming-and-failures)
+before considering another request. A direct decision key on the originating
+host provides no duplicate protection for a separate relay POST or another host.
+
+Multiple application processes using the same policy dataset coordinate its
+publication. A remote peer's connectivity status cannot establish that one of
+those processes is isolated. Only a human administrator can attest to a stopped
+or fully isolated expired process on the dataset owner.
