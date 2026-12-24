@@ -6,14 +6,14 @@ for the API skills. Use the live document when a target host has a different ver
 ## Current snapshot
 
 - [Unmodified OpenAPI bytes](references/candoitall-web.openapi.json) and [provenance](manifest.json).
-- CanDoItAll `codex/firewall-decision-review`, clean commit `347fe83aa6e28870c342014c1b591eb9ea419a4e`.
-- Source tree `a9c9355cd1b6382e55edbdb373fe7d654dc9434a`. The manifest records both dependency revisions, assembly hash and Linux runtime image.
-- SDK 11.0.101 produced a portable Release publication. LinuxHeadless and WindowsHeadless used runtime 11.0.1.
+- CanDoItAll `codex/firewall-decision-review`, clean commit `2ff384ffad13cfc7dd317565696155abbc8119a6`.
+- Source tree `a61065d93db24e7c55de88a08ea5f0e3e36c29dd`. The manifest records both dependency revisions, assembly hash and Linux runtime image.
+- SDK 11.0.101 produced a portable Release publication. LinuxInteractive and WindowsInteractive used runtime 11.0.1.
 - Development, synthetic InMemory state, McpToolHost worker policy. API, OpenAPI, Swagger, JWT, user authentication and access management were enabled. The separate prompt firewall management window was closed.
-- Canonical `http://localhost:5032` inside a network-none container, with no published ports. Windows used `http://127.0.0.1:64711`.
-- Both anonymous document routes agreed byte for byte per host at `2026-12-23T23:48:33Z`. Only the `servers` array differed across hosts.
+- Canonical `http://localhost:5032` inside a network-none container, with no published ports. Windows used `http://127.0.0.1:61042`.
+- Both anonymous document routes agreed byte for byte per host at `2026-12-24T01:18:33Z`. Only the `servers` array differed across hosts.
 - OpenAPI 3.2.0 contains **362 paths, 410 operations and 1,309 schemas**.
-- The 5,017,854-byte export has SHA-256 `077CF3B9734B3667C91E1DFF0F1E387132FE07F70330B1A34BEC6369AF2B06EC`.
+- The 5,018,082-byte export has SHA-256 `7711E24E04D8529F056D0ED74E732B4D50D2578EBF715D37463273ECE843573A`.
 
 The current snapshot retains the December 22 method and path pairs and their
 operation IDs where supplied. It adds expired firewall host discovery and

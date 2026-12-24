@@ -30561,6 +30561,7 @@
           {
             "name": "Idempotency-Key",
             "in": "header",
+            "description": "Optional nonempty UUID in hyphenated D format for a single decision intent. Reuse with the same credential returns HTTP 409 without another inference or response replay. Omit for independent calls.",
             "schema": {
               "type": "string"
             }
