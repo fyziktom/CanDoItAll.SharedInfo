@@ -6,12 +6,12 @@ for the API skills. Use the live document when a target host has a different ver
 ## Current snapshot
 
 - [Unmodified OpenAPI bytes](references/candoitall-web.openapi.json) and [provenance](manifest.json).
-- CanDoItAll `codex/openai-first-run-voice`, clean commit `234330eef76ee8ac68fad3626890b085a182ce8c`.
-- Source tree `429ad786b59db34d773eabdd21cd44dacd219287`. The manifest records both dependency revisions, assembly hash and Linux runtime image.
+- CanDoItAll `codex/openai-first-run-voice`, clean commit `51bc2dd96e492bcdb1be439016f01bba3a2aae06`.
+- Source tree `d9f8a58dc595fb1bc3180d2345c1deb78d59db9c`. The manifest records both dependency revisions, assembly hash and Linux runtime image.
 - SDK 11.0.101 produced a portable Release publication. LinuxInteractive and WindowsInteractive used runtime 11.0.1.
 - Development, synthetic InMemory state, McpToolHost worker policy. API, OpenAPI, Swagger, JWT, user authentication and access management were enabled. The separate prompt firewall management window was closed.
-- Canonical `http://localhost:5032` inside a network-none container, with no published ports. Windows used `http://127.0.0.1:55151`.
-- Both anonymous document routes agreed byte for byte per host at `2026-12-26T21:32:41Z`. Only the servers array differed across hosts.
+- Canonical `http://localhost:5032` inside a network-none container, with no published ports. Windows used `http://127.0.0.1:58306`.
+- Both anonymous document routes agreed byte for byte per host at `2026-12-26T22:03:46Z`. Only the servers array differed across hosts.
 - OpenAPI 3.2.0 contains **390 paths, 446 operations and 1,344 schemas**.
 - The 5,218,316-byte export has SHA-256 `CF9D100C37AB1256298B3F85EB86AB1E4316064C3EA4B7B0FD30F1A92311F1DF`.
 
