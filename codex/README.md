@@ -72,8 +72,12 @@ For a two-instance rollout, project handoff and verification of earlier model co
 install [`candoitall-local-to-team`](skills/candoitall-local-to-team/SKILL.md).
 Its checklist includes a synthetic inspection plan and negative access checks.
 
-For shared-provider catalog discovery and compatible inference, install
-`candoitall-api-shared-providers` with `_candoitall-api-shared`.
+For [direct inference](skills/candoitall-api-inference/SKILL.md), install
+`candoitall-api-inference`. It covers enabled services, speakers, offline
+availability, HTTP media and Realtime dictation. Use
+[`candoitall-api-shared-providers`](skills/candoitall-api-shared-providers/SKILL.md)
+for compatible clients, machine assignments and imported services. Both use
+`_candoitall-api-shared`.
 
 For ordinary Simple Chat definitions, conversations, and durable turns, install
 `candoitall-api-llm-chats` with the same `_candoitall-api-shared` support package.

@@ -79,6 +79,16 @@ Perform only the requested account/grant changes. Do not edit private account or
 files to work around a denied operation. Workspace settings are a separate business API:
 see [workspace settings](../candoitall-api-workspace-settings/SKILL.md).
 
+## Assigned services
+
+The configured administrator can review and replace a provider's machine
+assignments under `/api/access/shared-providers/{id}/media`. On an importing
+instance the corresponding preview and approval path is
+`/api/access/shared-sources/{id}/media`. Use GET before PUT and carry forward
+the original revisions. Both operations change complete selections. Read
+[the assignment workflow](../candoitall-api-shared-providers/references/assigned-services.md)
+before editing grants or approving a remote offer.
+
 ## Machine tokens and session registrations
 
 Issue a machine credential at `POST /api/access/tokens` using administrator authority.
@@ -114,4 +124,8 @@ one-time plaintext only through the caller's intended private credential channel
 | `POST` | `/api/access/tokens/{id}/revoke` |
 | `DELETE` | `/api/access/tokens/{id}` |
 
+| `GET` | `/api/access/shared-providers/{id}/media` |
+| `PUT` | `/api/access/shared-providers/{id}/media` |
+| `GET` | `/api/access/shared-sources/{id}/media` |
+| `PUT` | `/api/access/shared-sources/{id}/media` |
 <!-- api-docs-skills-parity:routes:end -->

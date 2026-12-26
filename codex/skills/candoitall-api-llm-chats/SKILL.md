@@ -37,6 +37,9 @@ Use the route family for the requested operation.
 ## Direct decisions
 
 Use `POST /api/decisions` for a one-off evaluation with `api.llm-chats.execute`.
+Explicitly configured and imported services also require `api.providers.invoke`.
+Obtain consent before setting `allowExternal` for a remote target, even if its
+provider is marked private.
 Use `GET /api/llm-chats/provider-options` with read access to discover approved
 `decisions` targets. Copy an exact `providerProfileId`, `model` and `protocol`.
 A model name alone does not establish eligibility. The wire protocols are
@@ -148,6 +151,14 @@ Simple Chat invocation history links to canonical conversation/operation evidenc
 Usage and frozen prices are evidence, not estimates inferred from text. Caller/managed
 credential identity is server-derived. Do not supply internal history context in HTTP
 commands or treat history metadata scope as permission to read canonical chat content.
+
+## Dictation
+
+Choose a [direct recording or Realtime transcription service](../candoitall-api-inference/SKILL.md)
+with separate `api.providers.invoke` authority. The chat model can differ from
+the microphone provider. Replace only the preview on interim updates and append
+the final transcript to an editable draft. Confirm the chat destination before
+sending. A cancelled or interrupted recording must leave the original draft intact.
 
 ## Conversation Workflow
 

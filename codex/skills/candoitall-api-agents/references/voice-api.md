@@ -1,18 +1,41 @@
 # Public voice API
 
-These routes use workspace voice settings and `IAgentVoiceService` independently
-of agent runs. Verify the target's live OpenAPI before assuming support for
-capacity or policy errors.
+Voice requests transcribe or synthesize without starting agent execution.
+With authorization enabled, use `api.agents.execute` and check access to the
+selected agent. Workspace calls to explicit provider services also require
+`api.providers.invoke`. Keep tokens server-side and never pass upstream keys.
 
-With authorization enabled, both require `api.agents.execute` or compatible `api`.
-Agent read/write scopes alone are insufficient. Keep tokens server-side and use
-the existing settings/provider configuration instead of forwarding provider keys.
+## Choose the route
+
+- `POST /api/agents/{agentId}/voice/transcriptions` uses the agent's file
+  route. Use `/api/agents/voice/transcriptions` for workspace recordings.
+- For an agent with a live microphone reserve a [Realtime session](../../_candoitall-api-shared/references/live-transcription.md).
+  A file route may use a different provider or be disabled.
+- `POST /api/agents/voice/speech` takes an optional `agentId`. Supplying
+  the ID applies that agent's speech route and voice permission.
+- [Direct provider audio](../../candoitall-api-inference/SKILL.md#invoke)
+  has a different payload and scope. It does not inherit the agent's controls.
+
+## Agent settings
+
+Editors with `api.agents.write` can read
+`GET /api/agents/{agentId}/inference-options?operation=6` for HTTP speech or
+operation 12 for Realtime speech. Operations 5 and 11 identify ordinary and live
+transcription. Select only the model's offered `voices` for synthesis.
+Imported services are limited to the approved assignment. For native Voice HTTP
+a server can choose the voice. Do not assume a common speaker list across models.
+
+Preserve `voiceAccess` when editing the whole agent form.
+`canUseVoiceMode=false` blocks all three routes while retaining selections.
+Omitting `routing` preserves existing routes. Supplying `{}` resets them to
+workspace defaults. A replacement uses `schemaVersion: 1` with optional
+`microphone`, `files` and `speech`. An omitted route inherits the workspace.
+Use `{"isEnabled":false}` to disable an individual route. An enabled route
+selects a `providerProfileId` and `driverKind` (0 OpenAI HTTP, 1 Voice HTTP,
+2 OpenAI Realtime). Files require HTTP. An empty `model` follows the service
+default. Pin the exact model only when the user intends to keep it.
 
 ## Transcription
-
-The workspace selects the transcription model. In the December 2026 snapshot,
-blank speech-to-text model settings resolve to `gpt-transcribe`. For the model
-used on a particular request, read `model` in its successful response.
 
 `POST /api/agents/voice/transcriptions` accepts `multipart/form-data` with either
 one `file` or 1–12 repeated `chunks` parts in transcription order. Each chunk must
@@ -53,7 +76,7 @@ submit the text directly without microphone permission or transcription.
 `POST /api/agents/voice/speech` accepts JSON, for example:
 
 ```json
-{"text":"This is a synthetic resort demonstration.","voiceId":"marin"}
+{"text":"Breakfast is served from seven to ten."}
 ```
 
 The text must be nonblank and at most 4,096 UTF-16 characters; the complete JSON
@@ -61,15 +84,14 @@ body is limited to 64 KiB. Optional `agentId` selects an existing non-template
 agent's voice permission and preference. It neither executes the agent nor reads
 its conversations. Omitting it uses workspace-level speech. `Guid.Empty` is invalid.
 
-Optional `voiceId` overrides the agent preference, then the workspace default.
-Accepted IDs: `alloy`, `ash`, `ballad`, `coral`, `echo`, `fable`, `nova`, `onyx`,
-`sage`, `shimmer`, `verse`, `marin`, `cedar`. The existing speech preprocessor can
+Optional `voiceId` can override an inherited preference. A dedicated agent
+speech route requires its configured speaker. The existing speech preprocessor can
 omit technical identifiers and include an omission notice. A
 [SpeechSynthesis output rule](../../candoitall-api-prompt-firewall/references/rules.md#output-controls)
 can inspect this prepared text before any speech transfer. A revoked permission,
 changed setting or policy denial can also prevent release after a paid transfer.
 
-The workspace chooses the model and format. Success is raw audio bytes with a
+The selected speech route chooses the model and format. Success is raw audio bytes with a
 validated playback type. Expect `audio/mpeg` for MP3, `audio/ogg; codecs=opus`
 for Opus, `audio/aac` for AAC and `audio/flac` for FLAC. Both WAV and raw 24 kHz
 mono PCM settings return a WAV container as `audio/wav`. Never wrap this response
@@ -77,11 +99,10 @@ again or treat it as raw PCM. Disclose AI-generated speech to listeners.
 
 ## Settings, failures and lifecycle
 
-Each operation must be enabled in **Agents → Voice**. Programmatic settings changes
-use the workflow-settings API: read and preserve the whole document because its
-write replaces the settings. Audio requires an enabled native OpenAI profile with
-purpose Chat and a supported driver. Imported shared profiles and image-only
-profiles are blocked. Do not silently switch models, providers or protocols.
+Manage enabled services in **Providers**. Set workspace routes in
+**Agents → Voice defaults** or follow the [workflow settings protocol](../../candoitall-api-workflows/SKILL.md#workspace-voice-settings).
+An agent may have explicit services while the corresponding workspace
+operation is disabled. Preserve separate local and remote destinations.
 
 | Status / `errors[].code` | Action |
 | --- | --- |
@@ -89,8 +110,8 @@ profiles are blocked. Do not silently switch models, providers or protocols.
 | 401 / 403 | Establish valid execute authority; do not broaden grants automatically. |
 | 403 `agents.voice-access-denied` | Check voice access, current settings and policy. Do not reroute denied text. |
 | 404 `agents.voice-agent-not-found` | Select an existing non-template agent. |
-| 409 `agents.voice-disabled` | Enable the intended workspace operation through authorized configuration. |
-| 409 `agents.voice-capability-unavailable` | Select a supported native OpenAI Chat profile/driver. |
+| 409 `agents.voice-disabled` | Review the intended agent or workspace route. |
+| 409 `agents.voice-capability-unavailable` | Check the selected service, protocol and model for this operation. |
 | 429 `agents.voice-capacity` | Audio input capacity is exhausted. Wait for available capacity before a new upload. |
 | 503 `agents.voice-provider-unavailable` | Check provider health, configuration and payload format. Empty, nonaudio or mismatched responses can fail after paid work. |
 

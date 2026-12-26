@@ -1,4 +1,8 @@
-# Shared-provider protocol
+# Shared-provider protocol (version one)
+
+Use [assigned services](assigned-services.md) for version two grants, imports,
+audio, media edits and native decisions. The compatible routes below retain
+their own authority, public IDs and exposure.
 
 The native catalog currently uses schema version `1.1`, nonempty UUID publication/source
 IDs, `sha256:` revisions and opaque `sp1.` routing model IDs. Use returned values rather

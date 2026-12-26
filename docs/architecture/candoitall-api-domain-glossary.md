@@ -781,6 +781,43 @@ Provider-reported input, output and cached-input usage quantities, not a monetar
 
 **Anchors:** `LlmChatUsageApiResponse`.
 
+### AGT-016 — inference service
+
+One operation enabled on a provider profile with its allowed model identifiers, default
+model and optional speaker selection. Discovery supplies candidate models. An enabled
+selection determines which can be used.
+
+**Anchors:** `InferenceService`, `AgentProviderOperationKind`, `GET /api/inference/options`.
+
+### AGT-017 — inference readiness
+
+A time-limited observation for an operation, model and optional variant such as a
+speaker. Check trust classification, execution location, verified internet
+independence and readiness separately.
+
+**Anchors:** `InferenceReadiness`, `InferenceLocation`, `InferenceInternet`.
+
+### AGT-018 — voice route
+
+A selection for microphone input, file transcription or spoken output. An agent can
+inherit, override or disable each workspace selection independently.
+
+**Anchors:** `AgentVoiceRouting`, `AgentVoiceRoute`, `AgentVoiceSettings`.
+
+### AGT-019 — live transcription session
+
+A host-local reservation for a single PCM upload by the original caller. Interim
+captions are provisional. A final event or completed JSON result supplies the transcript.
+
+**Anchors:** `VoiceRealtimeTicket`, `VoiceRealtimeSessions`, `VoiceRealtimeEvent`.
+
+### AGT-020 — shared service assignment
+
+The publisher's selection of operations, models and speakers for a registered machine.
+The importing instance approves a subset against the specific publication revision.
+
+**Anchors:** `SharedMediaGrant`, `SharedMediaService`, `SharedMediaApproval`.
+
 ## Execution and effects
 
 ### RUN-001 — workflow definition

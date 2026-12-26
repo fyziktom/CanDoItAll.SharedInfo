@@ -18,6 +18,11 @@ The product owns [deployment configuration and password provisioning](https://gi
 | `Api:OpenApiEnabled=true` | Both `/openapi/v1.json` and `/swagger/v1/swagger.json` are anonymous, even with JWT enabled. |
 | `Api:SwaggerUiEnabled=true` and OpenAPI enabled | `/swagger` loads anonymously. Disabling Swagger UI leaves the documents available; disabling OpenAPI disables both documents and UI. |
 
+These exposure rules describe the Personal host. Shared hosting maps a
+smaller set of endpoints. Verify the deployment before relying on status
+or documentation routes. Its shared-provider endpoints require explicit
+activation and scopes. See [hosting and credentials](../../candoitall-api-shared-providers/SKILL.md#contract-and-hosting).
+
 JWT, user authentication and HTTP management are separate settings. Invalid combinations
 fail startup; a missing signing key or administrator hash never opens access. Unmapped
 routes return 404. A closed firewall management window can return 403.
@@ -78,13 +83,15 @@ capabilities are independent; requesting execution does not grant read access.
 | --- | --- |
 | Projects | `api.projects.read`, `api.projects.write` |
 | Agents, governed agent chats and execution | `api.agents.read`, `api.agents.write`, `api.agents.execute`; recovery/reconciliation retains exact `api`; human recruiting review retains exact `agent-recruiting.review` |
-| Voice transcription and speech | `api.agents.execute` (or compatible `api`); read/write alone is insufficient. Agent-selected speech also enforces that agent's voice permission. |
+| Agent and workspace voice | `api.agents.execute` plus the agent's voice permission where applicable. Workspace calls to explicitly configured inference services additionally require `api.providers.invoke`. |
+| Direct inference and options | `api.providers.invoke`. Agent editor inference options instead use `api.agents.write` with access to the target agent. |
+| Provider management | `api.providers.manage` for list, editor, writes, deletes, verification, availability and discovery. |
 | Workflows | `api.workflows.read`, `api.workflows.write`, `api.workflows.execute`; durable external responses and response-operation reads require exact `api.workflows.respond` |
 | Processes | `api.processes.read`, `api.processes.write`, `api.processes.execute`; launch/check, launch, dispatch, cancel and rework use execute |
 | Prompt Gallery | `api.prompts.read`, `api.prompts.write`. Private suite mutations require both. Provider experiments also require `api.llm-chats.execute`. |
 | Prompt firewall policy, history, effects, simulation and training | Open management window plus a registered administrator session or registered machine token explicitly granted `api.prompt-firewall.manage`. Ordinary user accounts cannot receive this grant. |
 | Expired firewall hosts and publication with nonempty `isolations` | Open window and a current human administrator session. A machine grant cannot list or retire hosts. |
-| Direct decisions | `api.llm-chats.execute`. The optional `Idempotency-Key` additionally requires a registered credential. A replacement credential has a different key space. |
+| Direct decisions | `api.llm-chats.execute` plus `api.providers.invoke` for explicit or imported services. The optional `Idempotency-Key` additionally requires a registered credential. A replacement credential has a different key space. |
 | CRM/HR | `api.crm-hr.read`, `api.crm-hr.write` |
 | Plugins | `api.plugins.read`, `api.plugins.write` |
 | Workspace settings | `api.settings.workspace.read`, `api.settings.workspace.write` |
@@ -92,7 +99,9 @@ capabilities are independent; requesting execution does not grant read access.
 | Project Structure, including reads | `api.project-structure.write` |
 | Memory providers | `api.memory-providers.read`, `api.memory-providers.write`, `api.memory-providers.query` |
 | Simple Chats | Exact `api.llm-chats.read`, `api.llm-chats.manage`, `api.llm-chats.execute` |
-| Shared providers | `api.shared-providers.catalog.read`, `api.shared-providers.invoke` |
+| Version one shared providers | `api.shared-providers.catalog.read`, `api.shared-providers.invoke` |
+| Version two shared services | Registered machine with exact `api.shared-providers.catalog.read` for its catalog, exact `api.shared-providers.v2.invoke` for checks and calls, and an assignment for this operation. |
+| Version two assignments and import approvals | Configured administrator session on a management-enabled host. |
 | Shared agent templates | Exact `api.shared-agent-templates.read` |
 | Shared Simple Chat templates | Exact `api.shared-simple-chats.read` |
 | Shared workflow templates | Exact `api.shared-workflows.read` |

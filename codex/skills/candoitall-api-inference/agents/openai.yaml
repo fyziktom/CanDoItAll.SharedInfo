@@ -1,0 +1,4 @@
+interface:
+  display_name: "CanDoItAll Inference API"
+  short_description: "Select enabled models and invoke direct inference"
+  default_prompt: "Use $candoitall-api-inference to list eligible services and check their readiness before sending a request."

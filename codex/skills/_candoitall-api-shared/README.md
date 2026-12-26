@@ -6,21 +6,23 @@ for the API skills. Use the live document when a target host has a different ver
 ## Current snapshot
 
 - [Unmodified OpenAPI bytes](references/candoitall-web.openapi.json) and [provenance](manifest.json).
-- CanDoItAll `codex/firewall-decision-review`, clean commit `2ff384ffad13cfc7dd317565696155abbc8119a6`.
-- Source tree `a61065d93db24e7c55de88a08ea5f0e3e36c29dd`. The manifest records both dependency revisions, assembly hash and Linux runtime image.
+- CanDoItAll `codex/openai-first-run-voice`, clean commit `234330eef76ee8ac68fad3626890b085a182ce8c`.
+- Source tree `429ad786b59db34d773eabdd21cd44dacd219287`. The manifest records both dependency revisions, assembly hash and Linux runtime image.
 - SDK 11.0.101 produced a portable Release publication. LinuxInteractive and WindowsInteractive used runtime 11.0.1.
 - Development, synthetic InMemory state, McpToolHost worker policy. API, OpenAPI, Swagger, JWT, user authentication and access management were enabled. The separate prompt firewall management window was closed.
-- Canonical `http://localhost:5032` inside a network-none container, with no published ports. Windows used `http://127.0.0.1:61042`.
-- Both anonymous document routes agreed byte for byte per host at `2026-12-24T01:18:33Z`. Only the `servers` array differed across hosts.
-- OpenAPI 3.2.0 contains **362 paths, 410 operations and 1,309 schemas**.
-- The 5,018,082-byte export has SHA-256 `7711E24E04D8529F056D0ED74E732B4D50D2578EBF715D37463273ECE843573A`.
+- Canonical `http://localhost:5032` inside a network-none container, with no published ports. Windows used `http://127.0.0.1:55151`.
+- Both anonymous document routes agreed byte for byte per host at `2026-12-26T21:32:41Z`. Only the servers array differed across hosts.
+- OpenAPI 3.2.0 contains **390 paths, 446 operations and 1,344 schemas**.
+- The 5,218,316-byte export has SHA-256 `CF9D100C37AB1256298B3F85EB86AB1E4316064C3EA4B7B0FD30F1A92311F1DF`.
 
-The current snapshot retains the December 22 method and path pairs and their
-operation IDs where supplied. It adds expired firewall host discovery and
-inspection effects. Check the [partner migration matrix](references/partner-api-migration.md)
-for request validation, output controls, decision recovery and voice changes.
+The snapshot keeps all 410 operations from the December 24 capture and their
+IDs where supplied. The 36 additions cover [direct inference](../candoitall-api-inference/SKILL.md),
+[agent voice](../candoitall-api-agents/references/voice-api.md), provider
+discovery and [assigned services](../candoitall-api-shared-providers/references/assigned-services.md).
+Review the [migration matrix](references/partner-api-migration.md) before
+updating permissions, generated clients and settings writes.
 
-The validator checks 27 route families and all 20 documented operation sets
+The validator checks 28 route families and all 21 documented operation sets
 against the export and skill appendices. The snapshot includes Development
 diagnostics and the account routes enabled by this host configuration.
 
@@ -54,7 +56,7 @@ subset, include `_candoitall-api-shared` with the desired skill packages.
    static-asset paths.
 2. Start an isolated Development capture host on canonical `http://localhost:5032` with
    the exposure settings above, private temporary state and synthetic credentials. Use
-   the supported headless profile for the current OS and `CanDoItAllMcpLaneKind=McpToolHost`.
+   the reported runtime profile for the current OS and `CanDoItAllMcpLaneKind=McpToolHost`.
    If the workstation port is occupied, use a network-none container with that URL in its
    own namespace; disposable readers can join that namespace. Do not change operator hosts
    or relabel a capture from another port.

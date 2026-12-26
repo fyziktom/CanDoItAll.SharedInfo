@@ -21,6 +21,10 @@ independently on the definition's **Sharing** tab. The first governs ordinary AP
 discovery and new work. The second publishes instructions and portable settings
 to authorized catalog readers. The `api` and `shared` tags reflect those settings.
 
+Importing a definition grants no permission to use its original microphone,
+speaker or image services. Review [assigned services](../../candoitall-api-shared-providers/references/assigned-services.md)
+and choose eligible local or imported destinations before sending private data.
+
 On the consumer, choose the publisher under **Settings → Remote instances** or add
 it from the feature's import dialog. The dialog creates an independent local copy.
 A matching shared provider from that connection is preferred. Confirm a compatible

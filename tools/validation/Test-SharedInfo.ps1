@@ -36,6 +36,10 @@ $requiredPaths = @(
     'docs/inventory/2026-07-31-dotnet-10.0.302-baseline.md',
     'codex/skills/_candoitall-api-shared/README.md',
     'codex/skills/_candoitall-api-shared/manifest.json',
+    'codex/skills/_candoitall-api-shared/references/live-transcription.md',
+    'codex/skills/candoitall-api-inference/SKILL.md',
+    'codex/skills/candoitall-api-inference/agents/openai.yaml',
+    'codex/skills/candoitall-api-shared-providers/references/assigned-services.md',
     'codex/skills/_candoitall-api-shared/references/candoitall-web.openapi.json',
     'codex/skills/candoitall-api-processes/references/durable-run-records.md',
     'codex/skills/candoitall-api-prompt-firewall/SKILL.md',
@@ -112,21 +116,22 @@ $skillInstallerPath = Join-Path (
 ) 'tools\install\codex\Install-CodexSkills.ps1'
 if (Test-Path -LiteralPath $skillInstallerPath -PathType Leaf) {
     try {
+        $requiredPackages = @(
+            '_candoitall-api-shared',
+            'candoitall-api-agents',
+            'candoitall-api-inference',
+            'candoitall-api-shared-providers',
+            'candoitall-api-prompt-firewall'
+        )
         $installerPreview = @(
             & $skillInstallerPath `
                 -CodexHome (Join-Path $repositoryRoot '.validation\codex-preview') `
-                -PackageName @(
-                    '_candoitall-api-shared',
-                    'candoitall-api-agents',
-                    'candoitall-api-prompt-firewall'
-                ) `
+                -PackageName $requiredPackages `
                 -WhatIf
         )
         $previewNames = @($installerPreview | Select-Object -ExpandProperty Name)
-        if ($installerPreview.Count -ne 3 -or
-            '_candoitall-api-shared' -notin $previewNames -or
-            'candoitall-api-agents' -notin $previewNames -or
-            'candoitall-api-prompt-firewall' -notin $previewNames -or
+        if ($installerPreview.Count -ne $requiredPackages.Count -or
+            @($requiredPackages | Where-Object { $_ -notin $previewNames }).Count -gt 0 -or
             @($installerPreview | Where-Object Status -ne 'Preview').Count -gt 0) {
             Add-Failure (
                 'Codex installer did not preview the requested API skills and underscore ' +

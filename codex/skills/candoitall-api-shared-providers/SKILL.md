@@ -1,40 +1,52 @@
 ---
 name: candoitall-api-shared-providers
-description: Read CanDoItAll shared-provider catalogs and invoke published models through the bounded OpenAI-compatible HTTP API, including routing identity, scoped tokens, streaming failures, and correlation.
+description: Discover or invoke CanDoItAll shared providers, including version one OpenAI-compatible chat and images, version two machine assignments and imports, HTTP or Realtime voice, image edits and decisions.
 ---
 
 # CanDoItAll Shared Providers API
 
 For transfer tickets and attribution of prior project spend, see [local to team](../candoitall-local-to-team/SKILL.md).
 
-Use this skill for catalog discovery and inference against a CanDoItAll publisher.
-A Shared workspace exposes these five routes only with `WebHost__Collaboration__EnableSharedProviderApi=true` on supporting builds. Require HTTPS, API authorization and explicit provider scopes. Confirm the deployed routes with the operator. Shared hosting can hide the OpenAPI document. A 404 on the catalog can mean publication endpoints are disabled.
-Source registration, imports, publication administration and request-history management
-remain application/UI operations; do not invent remote administration routes.
+Choose the interface by the requested operation and credential. A version one
+publication and a version two assignment are independent. Restricting or
+withdrawing one leaves the other unchanged.
 
-The consumer keeps its connections under **Settings → Remote instances**. A provider
-imported from a connection can serve locally imported agents, Simple Chats and workflows.
-Template discovery requires separate catalog read scopes. The import dialog matches the
-publisher and model, and lets the operator select a compatible substitute. See
-[remote instances and shared templates](../_candoitall-api-shared/references/remote-instances.md).
+## Contract and hosting
 
-## Contract and access
-
-Check `GET /api/access/status` and the target host's `/openapi/v1.json` or
-`/swagger/v1/swagger.json`. Use the shared
+For Personal hosting check `GET /api/access/status` and the target's
+`/openapi/v1.json` or `/swagger/v1/swagger.json`. Use the shared
 [snapshot](../_candoitall-api-shared/references/candoitall-web.openapi.json) only when its
 [provenance manifest](../_candoitall-api-shared/manifest.json) matches the target.
-A snapshot from an uncommitted tree is not commit-clean provenance.
 
-With authorization enabled, send the configured bearer token. Catalog/models need
-`api.shared-providers.catalog.read`; inference needs `api.shared-providers.invoke`.
-The existing `api` umbrella also satisfies these two policies. HTTP token issuance needs
-an enabled management surface and a registered configured-administrator session; legacy
-`api.tokens.issue` is insufficient. Follow [authentication and capability rules](../_candoitall-api-shared/references/access-and-authentication.md)
-for account login, sessions, HTTPS and Swagger. Do not expose credentials in URLs, prompts
-or artifacts.
+Shared hosting exposes a narrower surface. Confirm the deployment with its
+operator. The provider routes require HTTPS, API authorization and
+`WebHost__Collaboration__EnableSharedProviderApi=true` at startup. Use explicit
+scopes on the bearer credential. Browser sign-in or a generic API grant alone
+cannot access these routes. The general status and documentation routes may
+be absent even on a working publisher.
 
-## Discover and invoke
+Follow the [access rules](../_candoitall-api-shared/references/access-and-authentication.md).
+Keep credentials out of URLs, prompts, screenshots and logs.
+
+## Assigned services (version two)
+
+Read the [assignment and invocation guide](references/assigned-services.md)
+before managing or using media and text decision services. Only a configured
+administrator session can change the assignments or consumer approvals.
+Discovery and invocation use a registered machine with exact scopes and a
+matching assignment. The ordinary `api` grant cannot substitute.
+
+## Compatible clients (version one)
+
+Use this interface for OpenAI-compatible chat, responses and image generation.
+Manage version one publications, source registration and imports in the UI.
+
+With authorization enabled, discovery uses `api.shared-providers.catalog.read`.
+Invocation uses `api.shared-providers.invoke`. The Personal host's version one
+policies also accept `api` where configured. HTTP token issuance requires
+access management and a configured-administrator session.
+
+### Discover and invoke
 
 1. Read the native catalog for publication/model identities, availability, capabilities,
    thinking options and public prices. Use ETag/If-None-Match for conditional reads.
@@ -71,7 +83,7 @@ output checks. A caller-provided context reference cannot attest to a remote
 project, principal or local decision approval. Retain the publisher request ID
 for [delivery and cost reconciliation](references/protocol.md#streaming-and-failures).
 
-## Attribution and history
+### Attribution and history
 
 Optional `CanDoItAll-Access-Context-Ref` and `CanDoItAll-Access-Context-Type` headers are
 opaque correlation, never authorization. Type requires a reference. They are not
@@ -94,4 +106,20 @@ API from the `api.provider-history.*` service/UI scopes.
 | `GET` | `/api/shared-providers/openai/v1/models` |
 | `POST` | `/api/shared-providers/openai/v1/responses` |
 | `GET` | `/api/shared-providers/v1/catalog` |
+| `GET` | `/api/shared-providers/v2/catalog` |
+| `HEAD` | `/api/shared-providers/v2/audio/transcriptions` |
+| `POST` | `/api/shared-providers/v2/audio/transcriptions` |
+| `HEAD` | `/api/shared-providers/v2/audio/speech` |
+| `POST` | `/api/shared-providers/v2/audio/speech` |
+| `HEAD` | `/api/shared-providers/v2/audio/realtime-speech` |
+| `POST` | `/api/shared-providers/v2/audio/realtime-speech` |
+| `HEAD` | `/api/shared-providers/v2/audio/realtime-transcriptions` |
+| `POST` | `/api/shared-providers/v2/audio/realtime-transcriptions/sessions` |
+| `POST` | `/api/shared-providers/v2/audio/realtime-transcriptions/sessions/{sessionId}/audio` |
+| `HEAD` | `/api/shared-providers/v2/images/generations` |
+| `POST` | `/api/shared-providers/v2/images/generations` |
+| `HEAD` | `/api/shared-providers/v2/images/edits` |
+| `POST` | `/api/shared-providers/v2/images/edits` |
+| `HEAD` | `/api/shared-providers/v2/decisions` |
+| `POST` | `/api/shared-providers/v2/decisions` |
 <!-- api-docs-skills-parity:routes:end -->

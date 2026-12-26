@@ -87,6 +87,28 @@ and `"uncertain"`. Values at either threshold take that side's branch. Values
 strictly between thresholds route to uncertainty. Validate the saved graph and
 obtain authorization before a test run that sends data to a provider.
 
+## Workspace voice settings
+
+`GET /api/workflows/settings` returns the shared settings revision `updatedAtUtc`.
+With authorization enabled, seeing `voiceSettings` also requires
+`api.agents.read`. A missing field can therefore mean limited access. To change
+only workflow policies, omit `voiceSettings` or send null to retain all routes.
+Replacing voice settings requires agent read and write as well as workflow access.
+
+Use `POST /api/workflows/settings` with the full workflow policies and the
+original revision. An omitted or null revision is create-only. On 409
+`workflows.settings-conflict`, compare the draft with a new read before
+submitting a reviewed update. Never attach a fresh timestamp to stale values.
+
+For voice schema version 2 preserve `speechToText`, `liveSpeechToText` and
+`textToSpeech` separately. Each route needs `isEnabled`, `driverKind` and
+`providerProfileId`, including disabled routes. Use null for an unassigned
+profile. Disable a route explicitly. The microphone mode is 0 for recording
+after Stop or 1 for live capture. File uploads always use `speechToText`.
+Preserve model, speaker, language and other route settings. A legacy version 1
+replacement cannot overwrite version 2. See [agent voice routing](../candoitall-api-agents/references/voice-api.md)
+for per-agent overrides.
+
 ## Project task schedules
 
 The `project-structure` executor's `CreateTaskNodes` operation accepts optional

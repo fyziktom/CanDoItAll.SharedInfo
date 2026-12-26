@@ -55,6 +55,12 @@ for the other.
   `/api/agents/by-external-key/{externalNamespace}/{key}` with ETag,
   `Idempotency-Key`, and `If-Match` handling.
 - Teams: `GET /api/agents/teams`, `GET /api/agents/teams/{teamId}`, `GET /api/agents/teams/{teamId}/editor`, `POST /api/agents/teams`, `PUT /api/agents/teams/{teamId}`, `DELETE /api/agents/teams/{teamId}`, `GET /api/agents/teams/{teamId}/agents`, `POST /api/agents/teams/{teamId}/members`, and `PUT /api/agents/teams/{teamId}/members`.
+- Provider list, editor, writes, deletes and mutation checks require
+  `api.providers.manage`. Health and test chat use execution permission.
+  Test chat on an explicitly configured local service also checks
+  `api.providers.invoke` and the exact enabled chat model.
+  Use [inference options](../candoitall-api-inference/SKILL.md) for direct
+  requests, availability checks and read-only model discovery.
 - Providers: `/api/agents/providers`, `/providers/{providerId}/editor`, create/delete/test/test-chat, SSE chat completion, and Ollama modelfile routes.
 - Capabilities: `/api/agents/capabilities`, `/capabilities/{capabilityId}/editor`, create/delete, per-agent capability verification, tool setup tests, MCP setup tests, and access-policy previews.
 - Workspace memory notes: `/api/agents/{agentId}/memory`, `POST /api/agents/memory` and
@@ -114,11 +120,10 @@ survives a disconnected view; this does not change the HTTP command lifetime bel
 - Execution runs: blocking JSON and same-request SSE start routes at `/api/agents/execution-runs` and `/api/agents/{agentId}/execution-runs`, plus list, detail, and agent-scoped/global evidence routes.
 - Approvals: the run's approval list and blocking/SSE response commands under `/api/agents/execution-runs/{executionRunId}`.
 - Attachments: upload a bounded image with `POST /api/agents/attachments/images`, then pass the returned `relativePath` in `attachmentPaths` or `inputAttachmentPaths`.
-- Voice: `POST /api/agents/voice/transcriptions` accepts one audio file or ordered chunks;
-  `POST /api/agents/voice/speech` returns audio for text and optional agent/voice selection.
-  Both require execute authority and reuse workspace settings. Read [voice contracts](references/voice-api.md)
-  for formats, byte/text limits, native-provider restrictions, safe errors and cancellation.
-  Voice calls do not start an agent run; do not substitute direct provider calls when an engine call fails.
+- [Voice](references/voice-api.md) covers agent or workspace file uploads,
+  one-use Realtime transcription sessions, live captions and audio responses.
+  Check the agent's independent microphone, file and speaker routes. These calls
+  do not start an agent run. Never bypass a permission failure with direct inference.
 - Evidence: execution artifacts, checkpoints, tool receipts, execution log, runtime snapshot, and metrics routes.
 - Recovery: `POST /api/agents/execution-runs/{executionRunId}/recover` resumes a run that has a
   recoverable tool-admission journal (runs admitted by the interactive chat interface or by
@@ -460,6 +465,12 @@ the public voice routes. Refresh it with the shared manifest's operation set.
 | `GET` | `/api/agents/{agentId}/memory` |
 | `GET` | `/api/agents/{agentId}/metrics` |
 | `GET` | `/api/agents/{agentId}/runtime-snapshot` |
+| `POST` | `/api/agents/providers/{providerId}/availability-checks` |
+| `POST` | `/api/agents/providers/{providerId}/model-discoveries` |
+| `GET` | `/api/agents/{agentId}/inference-options` |
+| `POST` | `/api/agents/{agentId}/voice/transcriptions` |
+| `POST` | `/api/agents/{agentId}/voice/realtime/sessions` |
+| `POST` | `/api/agents/{agentId}/voice/realtime/sessions/{sessionId}/audio` |
 <!-- api-docs-skills-parity:routes:end -->
 
 ## Agent Recruiting Route Appendix

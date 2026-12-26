@@ -1,5 +1,23 @@
 # Partner API Migration Matrix
 
+## Migrating to provider services and assigned media
+
+Keep each existing operation's role, request format and permission boundary.
+Read the target's live contract before generating a client. A user who may
+configure a service may still lack authority to run it.
+
+| Previous assumption | Required client behavior |
+| --- | --- |
+| Agent write authority manages providers | Use `api.providers.manage` for provider administration or metadata checks. Use `api.providers.invoke` for [direct inference](../../candoitall-api-inference/SKILL.md), including its options read. |
+| A new installation always needs manual service setup | Inspect the new public OpenAI profile's enabled services first. Installer choices can depend on the account inventory. Preserve custom endpoints and existing profiles. |
+| The entire profile supports one fixed list of voices | Select by operation, model and offered speaker. Keep separate readiness rows and observe local or assigned speaker limits. A partial inventory cannot establish retirement. |
+| Private providers are always usable without internet | Evaluate trust, execution host, internet dependence and current readiness independently. |
+| Agent microphone, uploads and speech always inherit the same provider | Preserve [agent routing](../../candoitall-api-agents/references/voice-api.md#agent-settings). Check the recipient of a transcript before sending it to a different chat provider. |
+| A saved workflow settings body can be replayed | Retain the original `updatedAtUtc` and all workflow policies. Preserve or explicitly replace [versioned voice settings](../../candoitall-api-workflows/SKILL.md#workspace-voice-settings). Reconcile 409 before editing again. |
+| Each microphone packet is an uploaded recording | Use a complete encoded file for ordinary STT or one [live session](live-transcription.md) for raw PCM. Commit only a final transcript. |
+| Existing shared chat access permits media calls | Keep version one chat intact. Review separate [machine assignments and consumer approvals](../../candoitall-api-shared-providers/references/assigned-services.md) for version two, including separate grants for HTTP and Realtime. |
+| A decision scope always suffices | Direct decisions on explicitly configured or imported services also check `api.providers.invoke`. A remote endpoint still needs consent to transfer input. |
+
 ## Migrating from the December 22 prompt controls
 
 Regenerate from the target's live contract and test the old client's serialized
@@ -64,8 +82,8 @@ through acceptance and recovery. See [process team selection](../../candoitall-a
 Project Structure clients should recognize `RelatesTo` (kind `8`) as an undirected
 relationship and display the progress returned after a status edit. New nodes start
 at zero unless the author selected initial progress. Voice clients using the workspace
-default should read the model in the transcription response. The default is now
-`gpt-transcribe`. See [structure reads](../../candoitall-api-project-structure/SKILL.md#structure-read-source)
+default should read the model in the transcription response. The server selects
+the configured model. See [structure reads](../../candoitall-api-project-structure/SKILL.md#structure-read-source)
 and [transcription](../../candoitall-api-agents/references/voice-api.md#transcription).
 
 ## November 24, 2026 shared definitions and account preferences
