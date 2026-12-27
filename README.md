@@ -9,6 +9,11 @@ CanDoItAll repository family.
 This repository is deliberately separate from product source. Changes are prepared and
 reviewed here first; adoption in sibling repositories is a later, explicit operation.
 
+For **0.6.1-beta.1**, see the [integration guide](docs/inventory/2026-12-27-beta-0.6.1.md)
+for the application and library versions, a packaging preview and the HTTP
+client changes. The [API support package](codex/skills/_candoitall-api-shared/README.md)
+records the application revision used to generate the current contract.
+
 ## What Lives Here
 
 | Area | Purpose |
@@ -58,7 +63,8 @@ Validate this repository:
 ```
 
 GitHub CI runs this validation, including the OpenAPI/skill route parity and NuGet
-orchestration regression checks, plus the task-updater tests on pull requests and `main`.
+orchestration regression checks, plus the task-updater tests on pull requests,
+pushes to `development` and `main`, and manual dispatches.
 
 Preview installation of the maintained Codex skills:
 

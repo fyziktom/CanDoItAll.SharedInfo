@@ -45,6 +45,10 @@ selections. The installer excludes retiring media models. Query both 6 and 12
 before declaring speech unavailable. A workspace default speaker is only one
 of the offered voices. Use each model's current list.
 
+Initial workspace setup can select the available voice services when no
+voice settings are saved. The microphone starts in after-stop mode. Choosing
+Realtime speech output does not enable live microphone transmission.
+
 A custom endpoint or an existing profile can have different selections.
 Respect explicit restrictions and existing voice routes. Never turn on
 additional services merely to make a client test pass.

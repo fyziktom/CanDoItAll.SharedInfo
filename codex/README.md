@@ -48,6 +48,11 @@ OpenAPI contract used by the CanDoItAll web API skills. Its
 source working-tree state, runtime endpoints, content hash, document counts, complete
 route-family coverage, and parity-checked operation sets.
 
+See the [0.6.1-beta.1 integration guide](../docs/inventory/2026-12-27-beta-0.6.1.md#http-clients-and-api-skills)
+for changes since the previous SharedInfo snapshot on `main`. Upgrade the API skills
+and their shared contract together. The generated document's `info.version`
+identifies the API version. Use the recorded source commit to identify the build.
+
 The default installer includes underscore support packages. For an exact API-skill
 install, name both the desired skill and `_candoitall-api-shared`:
 

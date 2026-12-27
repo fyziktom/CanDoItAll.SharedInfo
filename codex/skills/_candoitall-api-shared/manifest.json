@@ -2,15 +2,15 @@
   "schemaVersion": 1,
   "source": {
     "repository": "CanDoItAll",
-    "commit": "51bc2dd96e492bcdb1be439016f01bba3a2aae06",
-    "tree": "d9f8a58dc595fb1bc3180d2345c1deb78d59db9c",
+    "commit": "d0df69ef17b9224d3e3240379b8ebeb7fd04b341",
+    "tree": "0cf81128b2c939b89e8dbe924652755061170f57",
     "workingTreeClean": true,
-    "branch": "codex/openai-first-run-voice",
+    "branch": "development",
     "dependencies": [
       {
         "repository": "CanDoItAll.Components",
-        "commit": "b4a91974e9e7d91b0a139b241e3b7082598c18ff",
-        "tree": "a64a5d1750f9544b4156536b0197d22cb3be4463",
+        "commit": "e4b9c6b8dc20292f7a06505503bc871bb0788536",
+        "tree": "8f06aa16b030c60370baaa05b634d0836d3eec65",
         "workingTreeClean": true
       },
       {
@@ -22,7 +22,7 @@
     ],
     "webProject": "src/App/CanDoItAll.Web/CanDoItAll.Web.csproj",
     "environment": "Development",
-    "generatedUtc": "2026-12-26T22:03:46Z",
+    "generatedUtc": "2026-12-27T13:01:13Z",
     "runtimeDocumentPaths": [
       "/openapi/v1.json",
       "/swagger/v1/swagger.json"
@@ -35,7 +35,7 @@
       "Api:UserAuthentication:Enabled": true,
       "Api:AccessManagement:Enabled": true
     },
-    "captureNote": "Portable Release publication from clean checkouts of the product and its two pinned source dependencies. The Linux runtime image served that publication over a network-none loopback with no published ports. Windows used a separate loopback address. Both hosts used private InMemory state, McpToolHost worker policy, synthetic authentication, loopback HTTP and all six API exposure flags. The prompt firewall management window was closed. Swagger and OpenAPI bytes matched on each host. Only the servers array differed across hosts.",
+    "captureNote": "Portable Release publication from clean checkouts of the product and its two pinned source dependencies. CanDoItAllComponentsRepositoryRoot selected a detached worktree at the recorded Components revision. The Linux runtime image served that publication over a network-none loopback with no published ports. Windows used a separate loopback address. Both hosts used private InMemory state, McpToolHost worker policy, synthetic authentication, loopback HTTP and all six API exposure flags. The prompt firewall management window was closed. Swagger and OpenAPI bytes matched on each host. Only the servers array differed across hosts.",
     "image": "mcr.microsoft.com/dotnet/aspnet:11.0",
     "imageId": "sha256:ec42ae2b180bd5ac1bb71d9aa746edacde13428a75ebc4d859917742a63edc30",
     "runtimeProfile": "LinuxInteractive",
@@ -43,16 +43,16 @@
     "buildTarget": "dotnet publish -c Release -p:UseAppHost=false -p:UseLocalCanDoItAllLibraries=true",
     "sdkVersion": "11.0.101",
     "runtimeVersion": "11.0.1",
-    "webAssemblySha256": "809294DF1EC87758CCB738B3F76E3904224547ABC03ECBED5D99961F3CD8C351",
+    "webAssemblySha256": "3C851388F28C260D7BD2BD82DFF1FDB131B80539BBF39DC3FD58547A8103664D",
     "crossPlatformComparison": {
       "runtimeProfile": "WindowsInteractive",
-      "captureUrl": "http://127.0.0.1:58306",
-      "sha256": "8CADAFF8FDE3CA3C386FEE60EAD325A264D173521E99E8C0D5101D400AC946CD",
+      "captureUrl": "http://127.0.0.1:59427",
+      "sha256": "B5B2230D9E1E316306A58A9B300DAAFE62625F62B885873B4437AAC47DDC4952",
       "allowedDifferences": [
         "servers"
       ],
       "passed": true,
-      "sourceCommit": "51bc2dd96e492bcdb1be439016f01bba3a2aae06",
+      "sourceCommit": "d0df69ef17b9224d3e3240379b8ebeb7fd04b341",
       "runtimeVersion": "11.0.1"
     }
   },
