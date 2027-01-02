@@ -42,11 +42,19 @@ this repository.
 
 ## API Contract Support
 
-The non-discoverable `_candoitall-api-shared` support package contains the generated
-OpenAPI contract used by the CanDoItAll web API skills. Its
-[`manifest.json`](skills/_candoitall-api-shared/manifest.json) records the source commit,
-source working-tree state, runtime endpoints, content hash, document counts, complete
-route-family coverage, and parity-checked operation sets.
+The `_candoitall-api-shared` support package contains two generated contracts.
+Choose by hosting mode before generating a client. Each manifest records the
+source revision, capture settings, hashes, counts and documented operations.
+
+| Host and use | Contract | Discovery |
+| --- | --- | --- |
+| Personal business API, including Simple Chat and technical agents | [Web](skills/_candoitall-api-shared/manifest.json) | `GET /openapi/v1.json` when enabled |
+| Shared private inbox, group membership and message sync | [Collaboration](skills/_candoitall-api-shared/collaboration-manifest.json) | `GET /api/collaboration/openapi/v1.json` with an ordinary user session and `api.collaboration.read` when enabled |
+
+Use [Collaboration](skills/candoitall-api-collaboration/SKILL.md) for private
+direct and group conversations. The [client examples](skills/candoitall-api-collaboration/references/private-conversations.md)
+cover invitations with history, safe retries, pagination and reconnecting an event stream.
+See [contract support](skills/_candoitall-api-shared/README.md) for capture and validation.
 
 See the [0.6.1-beta.1 integration guide](../docs/inventory/2026-12-27-beta-0.6.1.md#http-clients-and-api-skills)
 for changes since the previous SharedInfo snapshot on `main`. Upgrade the API skills
@@ -58,7 +66,7 @@ install, name both the desired skill and `_candoitall-api-shared`:
 
 ```powershell
 .\tools\install\codex\Install-CodexSkills.ps1 `
-    -PackageName candoitall-api-agents,_candoitall-api-shared
+    -PackageName candoitall-api-collaboration,_candoitall-api-shared
 ```
 
 For login, Swagger JWT authorization and account/token administration, use

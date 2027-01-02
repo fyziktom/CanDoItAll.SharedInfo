@@ -1,11 +1,12 @@
 # API access, sessions and capabilities
 
-Use this reference with the [shared contract](candoitall-web.openapi.json) and its
-[provenance](../manifest.json). A target host's live OpenAPI document and
-`GET /api/access/status` take precedence when the version or exposure settings differ.
+Use the [Personal contract](candoitall-web.openapi.json) and its
+[provenance](../manifest.json) or the [Shared private contract](candoitall-collaboration.openapi.json)
+and its [provenance](../collaboration-manifest.json). Prefer live discovery for
+the selected hosting mode when the version or exposure settings differ.
 The product owns [deployment configuration and password provisioning](https://github.com/fyziktom/CanDoItAll/blob/development/docs/api-user-access.md).
 
-## Discover the exposed surface
+## Discover the Personal surface
 
 | Configuration | Effective behavior |
 | --- | --- |
@@ -18,11 +19,6 @@ The product owns [deployment configuration and password provisioning](https://gi
 | `Api:OpenApiEnabled=true` | Both `/openapi/v1.json` and `/swagger/v1/swagger.json` are anonymous, even with JWT enabled. |
 | `Api:SwaggerUiEnabled=true` and OpenAPI enabled | `/swagger` loads anonymously. Disabling Swagger UI leaves the documents available; disabling OpenAPI disables both documents and UI. |
 
-These exposure rules describe the Personal host. Shared hosting maps a
-smaller set of endpoints. Verify the deployment before relying on status
-or documentation routes. Its shared-provider endpoints require explicit
-activation and scopes. See [hosting and credentials](../../candoitall-api-shared-providers/SKILL.md#contract-and-hosting).
-
 JWT, user authentication and HTTP management are separate settings. Invalid combinations
 fail startup; a missing signing key or administrator hash never opens access. Unmapped
 routes return 404. A closed firewall management window can return 403.
@@ -34,6 +30,22 @@ Check `promptFirewallManagementEnabled` and `promptFirewallManagementUntilUtc` i
 or inspection history. See the [prompt firewall skill](../../candoitall-api-prompt-firewall/SKILL.md)
 for setup and closure. A management grant cannot open this window or administer
 accounts. Closing the window leaves the runtime policy active if previously enabled.
+
+## Shared private conversations
+
+On a configured `WebHost:Collaboration:Mode=Shared` host, `Api:Enabled`,
+`Api:Authorization:Enabled` and `Api:UserAuthentication:Enabled` must all be true
+to expose `/api/collaboration`. `Api:OpenApiEnabled=true` additionally maps
+`GET /api/collaboration/openapi/v1.json` for users with `api.collaboration.read`.
+Use the account login and `GET /api/access/me` over trusted HTTPS. Shared
+mode omits `/api/access/status` and general Swagger and OpenAPI discovery.
+
+Use the ordinary account's registered bearer session. A browser cookie,
+administrator, operator, machine token or broad `api` gives no private access.
+Account management is needed only for HTTP provisioning. Follow the
+[private conversation workflow](../../candoitall-api-collaboration/SKILL.md)
+and verify current membership before each change. Shared-provider endpoints
+have [their own activation and credentials](../../candoitall-api-shared-providers/SKILL.md#contract-and-hosting).
 
 ## Obtain and use the correct credential
 
@@ -82,6 +94,7 @@ capabilities are independent; requesting execution does not grant read access.
 | Surface | Capabilities when JWT is enabled |
 | --- | --- |
 | Projects | `api.projects.read`, `api.projects.write` |
+| Private conversations on Shared | `api.collaboration.read` for discovery, inbox, history, receipts and feeds. `api.collaboration.write` for posting and personal state. `api.collaboration.members.manage` for owner invitations and removals. Group creation needs write and management. Inviting with history requires management and read. |
 | Agents, governed agent chats and execution | `api.agents.read`, `api.agents.write`, `api.agents.execute`; recovery/reconciliation retains exact `api`; human recruiting review retains exact `agent-recruiting.review` |
 | Agent and workspace voice | `api.agents.execute` plus the agent's voice permission where applicable. Workspace calls to explicitly configured inference services additionally require `api.providers.invoke`. |
 | Direct inference and options | `api.providers.invoke`. Agent editor inference options instead use `api.agents.write` with access to the target agent. |

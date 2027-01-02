@@ -10,7 +10,11 @@ administrator manages access; business operations use separately granted capabil
 
 ## Contract and exposure
 
-- Inspect anonymous `GET /api/access/status` and the target host's OpenAPI document.
+- On Personal hosts inspect anonymous `GET /api/access/status` and the target host's OpenAPI document.
+- On Shared hosts use the [Collaboration workflow](../candoitall-api-collaboration/SKILL.md)
+  for private conversations. Only an ordinary registered user with `api.collaboration.read`
+  can read `GET /api/collaboration/openapi/v1.json` when enabled. General Swagger
+  and `/api/access/status` are absent there.
 - Use the [shared snapshot](../_candoitall-api-shared/references/candoitall-web.openapi.json)
   when its [provenance manifest](../_candoitall-api-shared/manifest.json) matches the target.
 - Read [authentication, configuration and capability rules](../_candoitall-api-shared/references/access-and-authentication.md)
@@ -28,7 +32,7 @@ administrator manages access; business operations use separately granted capabil
 - Keep the registered credential and dataset fixed when recovering a keyed
   [decision](../candoitall-api-llm-chats/SKILL.md#direct-decisions).
   A different credential creates a separate operation namespace.
-- Swagger and its documents are anonymous when enabled. Use HTTPS and **Authorize** with
+- Personal Swagger and its documents are anonymous when enabled. Use HTTPS and **Authorize** with
   a raw JWT to call protected operations. Swagger's **Logout** clears its authorization;
   the API logout operation revokes the current session.
 

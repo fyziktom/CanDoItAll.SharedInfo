@@ -1,6 +1,6 @@
 ---
 name: candoitall-api-llm-chats
-description: Use for CanDoItAll direct decision inference, decision presets, Simple Chat definitions, shared chat templates, conversations, durable turns, replayable SSE, cancellation, or recovery through the HTTP API.
+description: Use for CanDoItAll direct decision inference, decision presets, Simple Chat definitions and dictation, shared chat templates, model conversations, durable turns, replayable SSE, cancellation, or recovery through the HTTP API.
 ---
 
 # CanDoItAll LLM Chats API
@@ -8,6 +8,8 @@ description: Use for CanDoItAll direct decision inference, decision presets, Sim
 Use this skill for direct decisions and provider-neutral conversations. Simple Chats share provider/model
 infrastructure and usage accounting with AgentFramework, but they do not create agents, agent chat
 sessions, tools, skills, MCP access, memory, or governed agent execution runs.
+For private group messages, invitations or a personal inbox on a Shared host,
+use [Collaboration](../candoitall-api-collaboration/SKILL.md).
 
 ## Access And Contract
 
@@ -153,6 +155,17 @@ credential identity is server-derived. Do not supply internal history context in
 commands or treat history metadata scope as permission to read canonical chat content.
 
 ## Dictation
+
+Read the editor's `voice` setting before updating a definition. A null or omitted
+`voice` disables dictation on creation and preserves it on update. Send
+`"voice": {"isEnabled": false}` to disable explicitly. To enable it, supply
+`isEnabled: true` and an enabled `microphone` route with an explicit provider
+profile and model. This setting applies to existing and new conversations
+independently of their pinned model revisions.
+
+`voice.autoSendRecording` inherits the workspace setting when omitted or null.
+False keeps the transcript for review. True permits automatic sending only
+for an unchanged empty composer when review is unnecessary.
 
 Choose a [direct recording or Realtime transcription service](../candoitall-api-inference/SKILL.md)
 with separate `api.providers.invoke` authority. The chat model can differ from

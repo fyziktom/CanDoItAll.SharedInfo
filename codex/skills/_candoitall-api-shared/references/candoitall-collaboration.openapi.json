@@ -1,0 +1,2618 @@
+{
+  "openapi": "3.2.0",
+  "info": {
+    "title": "CanDoItAll.Web | v1",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://127.0.0.1:52860"
+    }
+  ],
+  "paths": {
+    "/api/collaboration/conversations": {
+      "get": {
+        "tags": [
+          "Private conversations"
+        ],
+        "summary": "List your private conversations",
+        "description": "Requires an active shared user bearer session with api.collaboration.read. Read active conversations and outstanding invitations, ordered by latest activity. Offset paging is not a snapshot.",
+        "operationId": "ListPrivateConversations",
+        "parameters": [
+          {
+            "name": "archived",
+            "in": "query",
+            "description": "Select your archive instead of the inbox. Defaults to false.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Number of entries to skip, from zero to 100000.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "take",
+            "in": "query",
+            "description": "Maximum items from 1 to 50. Defaults to 50.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "At most 50 entries for this account and archive selection.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConversationInboxItem"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or violates the documented field and capability limits; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials are missing, invalid, expired or no longer live; no authenticated authority was established.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated credential lacks the required capability or credential kind; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The addressed resource or retained receipt was not observed. A missing receipt does not establish rollback of an earlier uncertain request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The original expectation, authority or requested transition conflicts with observed state. Inspect the typed outcome and retain any unresolved original intent before choosing another action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The required persistence or runtime service is unavailable; inspect the safe error code before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Private conversations"
+        ],
+        "summary": "Start a direct conversation or invite a group",
+        "description": "Requires an active shared user bearer session with api.collaboration.write. Direct pairs reuse their existing conversation. Groups additionally require api.collaboration.members.manage. Reusing a submission ID with different content returns 409.",
+        "operationId": "StartPrivateConversation",
+        "requestBody": {
+          "description": "A submission ID, direct or group selection, recipients and optional group name.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationStartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The original or newly confirmed conversation ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationConfirmation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or violates the documented field and capability limits; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials are missing, invalid, expired or no longer live; no authenticated authority was established.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated credential lacks the required capability or credential kind; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The addressed resource or retained receipt was not observed. A missing receipt does not establish rollback of an earlier uncertain request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The original expectation, authority or requested transition conflicts with observed state. Inspect the typed outcome and retain any unresolved original intent before choosing another action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request exceeds the documented body limit; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request requires the documented JSON media type; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The required persistence or runtime service is unavailable; inspect the safe error code before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/collaboration/conversations/{id}": {
+      "get": {
+        "tags": [
+          "Private conversations"
+        ],
+        "summary": "Inspect a private conversation",
+        "description": "Requires an active shared user bearer session with api.collaboration.read. Only an active membership grants access. Group owners can see invited participants and their current membership IDs.",
+        "operationId": "GetPrivateConversation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Conversation identifier from your inbox.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The conversation header and visible participants.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationHeader"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or violates the documented field and capability limits; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials are missing, invalid, expired or no longer live; no authenticated authority was established.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated credential lacks the required capability or credential kind; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The addressed resource or retained receipt was not observed. A missing receipt does not establish rollback of an earlier uncertain request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The original expectation, authority or requested transition conflicts with observed state. Inspect the typed outcome and retain any unresolved original intent before choosing another action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The required persistence or runtime service is unavailable; inspect the safe error code before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/collaboration/conversations/{id}/messages": {
+      "get": {
+        "tags": [
+          "Private conversations"
+        ],
+        "summary": "Read a page of visible messages",
+        "description": "Requires an active shared user bearer session with api.collaboration.read. Choose at most one of before, after and around. The latest page is the default. Chat uploads have a filename and hasAttachment flag. No file bytes, resource links or private targets are returned.",
+        "operationId": "ListPrivateMessages",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Conversation identifier from your inbox.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "Fetch messages strictly before this visible sequence.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "description": "Fetch messages strictly after this visible sequence.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          },
+          {
+            "name": "around",
+            "in": "query",
+            "description": "Include the visible message with this identifier in a centered page.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "take",
+            "in": "query",
+            "description": "Maximum items from 1 to 50. Defaults to 50.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A chronological message page bounded by the current membership.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationHistoryPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or violates the documented field and capability limits; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials are missing, invalid, expired or no longer live; no authenticated authority was established.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated credential lacks the required capability or credential kind; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The addressed resource or retained receipt was not observed. A missing receipt does not establish rollback of an earlier uncertain request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The original expectation, authority or requested transition conflicts with observed state. Inspect the typed outcome and retain any unresolved original intent before choosing another action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The required persistence or runtime service is unavailable; inspect the safe error code before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Private conversations"
+        ],
+        "summary": "Post a private message",
+        "description": "Requires an active shared user bearer session with api.collaboration.write. The author comes from the active session. Reuse the same submission ID on retry. Conflicting text or destination returns 409.",
+        "operationId": "SendPrivateMessage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Conversation identifier from your inbox.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Current membership, submission ID and plain text.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationPostRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The original or newly confirmed message and conversation IDs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationConfirmation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or violates the documented field and capability limits; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials are missing, invalid, expired or no longer live; no authenticated authority was established.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated credential lacks the required capability or credential kind; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The addressed resource or retained receipt was not observed. A missing receipt does not establish rollback of an earlier uncertain request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The original expectation, authority or requested transition conflicts with observed state. Inspect the typed outcome and retain any unresolved original intent before choosing another action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request exceeds the documented body limit; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request requires the documented JSON media type; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The required persistence or runtime service is unavailable; inspect the safe error code before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/collaboration/conversations/{id}/read-state": {
+      "put": {
+        "tags": [
+          "Private conversations"
+        ],
+        "summary": "Acknowledge a visible message",
+        "description": "Requires an active shared user bearer session with api.collaboration.write. The personal read boundary only advances. A repeated or older acknowledgement cannot move it backwards. An acknowledgement from a replaced membership returns 404.",
+        "operationId": "MarkPrivateConversationRead",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Conversation identifier from your inbox.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The membership and last observed message.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationReadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "The observed boundary was applied or already covered."
+          },
+          "400": {
+            "description": "The request is malformed or violates the documented field and capability limits; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials are missing, invalid, expired or no longer live; no authenticated authority was established.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated credential lacks the required capability or credential kind; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The addressed resource or retained receipt was not observed. A missing receipt does not establish rollback of an earlier uncertain request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The original expectation, authority or requested transition conflicts with observed state. Inspect the typed outcome and retain any unresolved original intent before choosing another action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request exceeds the documented body limit; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request requires the documented JSON media type; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The required persistence or runtime service is unavailable; inspect the safe error code before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/collaboration/conversations/{id}/archive-state": {
+      "put": {
+        "tags": [
+          "Private conversations"
+        ],
+        "summary": "Set your personal archive state",
+        "description": "Requires an active shared user bearer session with api.collaboration.write. Archiving is reversible and does not change the other members' inboxes. New activity can restore the conversation.",
+        "operationId": "SetPrivateConversationArchive",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Conversation identifier from your inbox.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Current membership and desired archive state.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationArchiveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "The requested personal archive state is set."
+          },
+          "400": {
+            "description": "The request is malformed or violates the documented field and capability limits; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials are missing, invalid, expired or no longer live; no authenticated authority was established.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated credential lacks the required capability or credential kind; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The addressed resource or retained receipt was not observed. A missing receipt does not establish rollback of an earlier uncertain request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The original expectation, authority or requested transition conflicts with observed state. Inspect the typed outcome and retain any unresolved original intent before choosing another action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request exceeds the documented body limit; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request requires the documented JSON media type; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The required persistence or runtime service is unavailable; inspect the safe error code before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/collaboration/conversations/{id}/members": {
+      "post": {
+        "tags": [
+          "Private conversations"
+        ],
+        "summary": "Invite a group member",
+        "description": "Requires an active shared user bearer session with api.collaboration.members.manage. Only the group owner can invite another account. By default, prior messages are hidden. Setting includeHistory to true also requires api.collaboration.read and shares earlier messages and chat uploads after acceptance.",
+        "operationId": "InvitePrivateConversationMember",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Conversation identifier from your inbox.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "Owner membership, account to invite and optional history choice.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationInviteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "The membership invitation was created."
+          },
+          "400": {
+            "description": "The request is malformed or violates the documented field and capability limits; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials are missing, invalid, expired or no longer live; no authenticated authority was established.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated credential lacks the required capability or credential kind; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The addressed resource or retained receipt was not observed. A missing receipt does not establish rollback of an earlier uncertain request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The original expectation, authority or requested transition conflicts with observed state. Inspect the typed outcome and retain any unresolved original intent before choosing another action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request exceeds the documented body limit; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The request requires the documented JSON media type; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The required persistence or runtime service is unavailable; inspect the safe error code before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/collaboration/conversations/{id}/members/{membershipId}/accept": {
+      "post": {
+        "tags": [
+          "Private conversations"
+        ],
+        "summary": "Accept a group invitation",
+        "description": "Requires an active shared user bearer session with api.collaboration.write. Only the named invitee can join. Earlier messages are visible only if the invitation includes history.",
+        "operationId": "AcceptPrivateConversationInvitation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Conversation identifier from your inbox.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "membershipId",
+            "in": "path",
+            "description": "Your current membership identifier from the inbox. A new invitation creates a different identifier.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Membership is now active."
+          },
+          "400": {
+            "description": "The request is malformed or violates the documented field and capability limits; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials are missing, invalid, expired or no longer live; no authenticated authority was established.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated credential lacks the required capability or credential kind; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The addressed resource or retained receipt was not observed. A missing receipt does not establish rollback of an earlier uncertain request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The original expectation, authority or requested transition conflicts with observed state. Inspect the typed outcome and retain any unresolved original intent before choosing another action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The required persistence or runtime service is unavailable; inspect the safe error code before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/collaboration/conversations/{id}/members/{membershipId}": {
+      "delete": {
+        "tags": [
+          "Private conversations"
+        ],
+        "summary": "End a member's group access",
+        "description": "Requires an active shared user bearer session with api.collaboration.members.manage. Only group owners can remove another member or revoke a pending invitation. Removal targets this exact membership.",
+        "operationId": "RemovePrivateConversationMember",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Conversation identifier from your inbox.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "membershipId",
+            "in": "path",
+            "description": "Membership to remove, obtained from the owner view of group participants.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "ownerMembershipId",
+            "in": "query",
+            "description": "Current membership ID of the caller who owns this group.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The specified membership ended."
+          },
+          "400": {
+            "description": "The request is malformed or violates the documented field and capability limits; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials are missing, invalid, expired or no longer live; no authenticated authority was established.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated credential lacks the required capability or credential kind; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The addressed resource or retained receipt was not observed. A missing receipt does not establish rollback of an earlier uncertain request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The original expectation, authority or requested transition conflicts with observed state. Inspect the typed outcome and retain any unresolved original intent before choosing another action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The required persistence or runtime service is unavailable; inspect the safe error code before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/collaboration/conversations/{id}/members/{membershipId}/leave": {
+      "post": {
+        "tags": [
+          "Private conversations"
+        ],
+        "summary": "Leave a group or decline an invitation",
+        "description": "Requires an active shared user bearer session with api.collaboration.write. The current membership ends immediately. Group owners cannot leave their own group.",
+        "operationId": "LeavePrivateConversation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Conversation identifier from your inbox.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "membershipId",
+            "in": "path",
+            "description": "Your current membership identifier from the inbox. A new invitation creates a different identifier.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "invited",
+            "in": "query",
+            "description": "True to decline an outstanding invitation. Defaults to false for leaving an active group.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The caller's membership ended."
+          },
+          "400": {
+            "description": "The request is malformed or violates the documented field and capability limits; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials are missing, invalid, expired or no longer live; no authenticated authority was established.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated credential lacks the required capability or credential kind; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The addressed resource or retained receipt was not observed. A missing receipt does not establish rollback of an earlier uncertain request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The original expectation, authority or requested transition conflicts with observed state. Inspect the typed outcome and retain any unresolved original intent before choosing another action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The required persistence or runtime service is unavailable; inspect the safe error code before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/collaboration/operations/{submissionId}": {
+      "get": {
+        "tags": [
+          "Private conversations"
+        ],
+        "summary": "Find a confirmed submission",
+        "description": "Requires an active shared user bearer session with api.collaboration.read. Returns only the caller's visible create and send receipts. A missing receipt cannot establish rollback. Retry using the same request and identifier.",
+        "operationId": "GetPrivateConversationOperation",
+        "parameters": [
+          {
+            "name": "submissionId",
+            "in": "path",
+            "description": "Original submission identifier supplied by this account.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The confirmed identifiers still visible to the initial author.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationOperation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or violates the documented field and capability limits; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials are missing, invalid, expired or no longer live; no authenticated authority was established.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated credential lacks the required capability or credential kind; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The addressed resource or retained receipt was not observed. A missing receipt does not establish rollback of an earlier uncertain request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The original expectation, authority or requested transition conflicts with observed state. Inspect the typed outcome and retain any unresolved original intent before choosing another action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The required persistence or runtime service is unavailable; inspect the safe error code before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/collaboration/changes": {
+      "get": {
+        "tags": [
+          "Private conversations"
+        ],
+        "summary": "Resume private message changes",
+        "description": "Requires an active shared user bearer session with api.collaboration.read. Supply the conversation, current membership and an optional exclusive sequence. If gap is true, refresh visible history before resuming.",
+        "operationId": "GetPrivateConversationChanges",
+        "parameters": [
+          {
+            "name": "conversationId",
+            "in": "query",
+            "description": "Conversation identifier from your inbox.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "membershipId",
+            "in": "query",
+            "description": "Your current membership identifier from the inbox. A new invitation creates a different identifier.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "description": "Exclusive nonnegative message sequence for this membership. Omit or use zero to start at its first visible message.",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A bounded page of visible message identifiers and current personal state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationUpdates"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or violates the documented field and capability limits; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials are missing, invalid, expired or no longer live; no authenticated authority was established.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated credential lacks the required capability or credential kind; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The addressed resource or retained receipt was not observed. A missing receipt does not establish rollback of an earlier uncertain request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The original expectation, authority or requested transition conflicts with observed state. Inspect the typed outcome and retain any unresolved original intent before choosing another action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The required persistence or runtime service is unavailable; inspect the safe error code before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/collaboration/events": {
+      "get": {
+        "tags": [
+          "Private conversations"
+        ],
+        "summary": "Subscribe to private message events",
+        "description": "Requires an active shared user bearer session with api.collaboration.read. Send Last-Event-ID or after with the last processed sequence for the same conversation and membership. Events are conversation.ready, conversation.messages, conversation.state and stream.gap. Refresh visible history on a gap. Access is rechecked while streaming.",
+        "operationId": "StreamPrivateConversationChanges",
+        "parameters": [
+          {
+            "name": "conversationId",
+            "in": "query",
+            "description": "Conversation identifier from your inbox.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "membershipId",
+            "in": "query",
+            "description": "Your current membership identifier from the inbox. A new invitation creates a different identifier.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "description": "Exclusive nonnegative message sequence for this membership. Omit or use zero to start at its first visible message.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "description": "Last processed event ID. Must agree with after when both are supplied.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Server-sent events with change pages and numeric cursors. No message content or participant names are streamed.",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed or violates the documented field and capability limits; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credentials are missing, invalid, expired or no longer live; no authenticated authority was established.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The authenticated credential lacks the required capability or credential kind; no requested mutation was accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The addressed resource or retained receipt was not observed. A missing receipt does not establish rollback of an earlier uncertain request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The original expectation, authority or requested transition conflicts with observed state. Inspect the typed outcome and retain any unresolved original intent before choosing another action.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The required persistence or runtime service is unavailable; inspect the safe error code before retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AgentEffectContinuation": {
+        "required": [
+          "executionRunId",
+          "chatSessionId",
+          "runRevision",
+          "journalRevision",
+          "requirement",
+          "counts",
+          "examinedThisSlice",
+          "unexaminedEligibleInSnapshot",
+          "stop",
+          "persistence",
+          "observations"
+        ],
+        "type": "object",
+        "properties": {
+          "executionRunId": {
+            "type": "string",
+            "description": "Original execution run identity.",
+            "format": "uuid"
+          },
+          "chatSessionId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Original chat identity, or null for a background run.",
+            "format": "uuid"
+          },
+          "runRevision": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Revision of the observed or acknowledged original run snapshot.",
+            "format": "int64"
+          },
+          "journalRevision": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Revision of the observed or acknowledged original journal snapshot.",
+            "format": "int64"
+          },
+          "requirement": {
+            "allOf": [
+              {
+                "description": "Remaining continuation requirement: 0 None, 1 ProviderInputRequired, 2 EffectReconciliationRequired. None does not authorize prepared-effect dispatch.",
+                "$ref": "#/components/schemas/AgentToolContinuationRequirement"
+              }
+            ],
+            "description": "Remaining continuation requirement: 0 None, 1 ProviderInputRequired, 2 EffectReconciliationRequired. None does not authorize prepared-effect dispatch. Values: 0 None, 1 ProviderInputRequired, 2 EffectReconciliationRequired."
+          },
+          "counts": {
+            "allOf": [
+              {
+                "description": "Aggregate counts for the bounded snapshot interpretation.",
+                "$ref": "#/components/schemas/AgentEffectSnapshotCounts"
+              }
+            ],
+            "description": "Aggregate counts for the bounded snapshot interpretation."
+          },
+          "examinedThisSlice": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Owner candidates inspected in this slice, at most four.",
+            "format": "int32"
+          },
+          "unexaminedEligibleInSnapshot": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Eligible candidates not inspected by this slice; their outcomes remain unknown.",
+            "format": "int32"
+          },
+          "stop": {
+            "allOf": [
+              {
+                "description": "Why this slice ended: 0 ExhaustedSnapshot, 1 LookupLimit, 2 CooperativeBudget, 3 Cancelled, 4 ReaderFailure, 5 CheckpointConflict, 6 CheckpointFailure, 7 EvidenceCapacity, 8 SnapshotRead.",
+                "$ref": "#/components/schemas/AgentEffectReconciliationStop"
+              }
+            ],
+            "description": "Why this slice ended: 0 ExhaustedSnapshot, 1 LookupLimit, 2 CooperativeBudget, 3 Cancelled, 4 ReaderFailure, 5 CheckpointConflict, 6 CheckpointFailure, 7 EvidenceCapacity, 8 SnapshotRead. Values: 0 ExhaustedSnapshot, 1 LookupLimit, 2 CooperativeBudget, 3 Cancelled, 4 ReaderFailure, 5 CheckpointConflict, 6 CheckpointFailure, 7 EvidenceCapacity, 8 SnapshotRead."
+          },
+          "persistence": {
+            "allOf": [
+              {
+                "description": "Checkpoint publication: 0 Confirmed, 1 NotAttempted, 2 Unconfirmed. SnapshotRead confirms only the observed saved snapshot.",
+                "$ref": "#/components/schemas/AgentEffectCheckpointPersistence"
+              }
+            ],
+            "description": "Checkpoint publication: 0 Confirmed, 1 NotAttempted, 2 Unconfirmed. SnapshotRead confirms only the observed saved snapshot. Values: 0 Confirmed, 1 NotAttempted, 2 Unconfirmed."
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentEffectReceiptSummary"
+            },
+            "description": "At most four sanitized original-effect observations, without receipt contents."
+          },
+          "hasPreparedEffects": {
+            "type": "boolean",
+            "description": "Whether original prepared effects remain; no dispatch permission is implied."
+          },
+          "hasMoreCandidates": {
+            "type": "boolean",
+            "description": "Whether this snapshot contains unexamined owner candidates."
+          }
+        },
+        "description": "Current-read authorized bounded receipt-reconciliation progress. It contains no provider output or permission to retry an effect."
+      },
+      "AgentEffectCheckpointPersistence": {
+        "type": "integer",
+        "description": "Checkpoint persistence: 0 Confirmed, 1 NotAttempted, 2 Unconfirmed. Confirmation describes checkpoint persistence, not permission to dispatch effects. Values: 0 Confirmed, 1 NotAttempted, 2 Unconfirmed."
+      },
+      "AgentEffectReceiptKnowledge": {
+        "type": "integer",
+        "description": "Effect knowledge: 0 ReceiptConfirmed, 1 KnownCommitted, 2 KnownCommittedDetailUnavailable, 3 KnownCommittedDetailDenied, 4 ReceiptNotObserved, 5 ReaderUnavailable. Missing receipt detail never authorizes retry. Values: 0 ReceiptConfirmed, 1 KnownCommitted, 2 KnownCommittedDetailUnavailable, 3 KnownCommittedDetailDenied, 4 ReceiptNotObserved, 5 ReaderUnavailable."
+      },
+      "AgentEffectReceiptSummary": {
+        "required": [
+          "binding",
+          "knowledge",
+          "persisted"
+        ],
+        "type": "object",
+        "properties": {
+          "binding": {
+            "allOf": [
+              {
+                "description": "Exact original immutable proposal binding.",
+                "$ref": "#/components/schemas/AgentToolApprovalBinding"
+              }
+            ],
+            "description": "Exact original immutable proposal binding."
+          },
+          "knowledge": {
+            "allOf": [
+              {
+                "description": "Observed effect knowledge: 0 ReceiptConfirmed, 1 KnownCommitted, 2 KnownCommittedDetailUnavailable, 3 KnownCommittedDetailDenied, 4 ReceiptNotObserved, 5 ReaderUnavailable. Unavailable detail never authorizes retry.",
+                "$ref": "#/components/schemas/AgentEffectReceiptKnowledge"
+              }
+            ],
+            "description": "Observed effect knowledge: 0 ReceiptConfirmed, 1 KnownCommitted, 2 KnownCommittedDetailUnavailable, 3 KnownCommittedDetailDenied, 4 ReceiptNotObserved, 5 ReaderUnavailable. Unavailable detail never authorizes retry. Values: 0 ReceiptConfirmed, 1 KnownCommitted, 2 KnownCommittedDetailUnavailable, 3 KnownCommittedDetailDenied, 4 ReceiptNotObserved, 5 ReaderUnavailable."
+          },
+          "persisted": {
+            "type": "boolean",
+            "description": "Whether this confirmation was acknowledged in the execution checkpoint."
+          }
+        },
+        "description": "Bounded knowledge about one original effect, without owner receipt contents."
+      },
+      "AgentEffectReconciliationStop": {
+        "type": "integer",
+        "description": "Slice stop: 0 ExhaustedSnapshot, 1 LookupLimit, 2 CooperativeBudget, 3 Cancelled, 4 ReaderFailure, 5 CheckpointConflict, 6 CheckpointFailure, 7 EvidenceCapacity, 8 SnapshotRead. SnapshotRead performs no reconciliation or checkpoint publication. Values: 0 ExhaustedSnapshot, 1 LookupLimit, 2 CooperativeBudget, 3 Cancelled, 4 ReaderFailure, 5 CheckpointConflict, 6 CheckpointFailure, 7 EvidenceCapacity, 8 SnapshotRead."
+      },
+      "AgentEffectSnapshotCounts": {
+        "required": [
+          "totalProposals",
+          "knownCommitted",
+          "eligibleOwnerEffects",
+          "preparedEffects",
+          "pendingApprovals",
+          "otherUnresolvedProposals",
+          "uncertainProviderDispatches"
+        ],
+        "type": "object",
+        "properties": {
+          "totalProposals": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Total saved proposals in this snapshot.",
+            "format": "int32"
+          },
+          "knownCommitted": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Proposals whose commitment is recorded.",
+            "format": "int32"
+          },
+          "eligibleOwnerEffects": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Original owner effects eligible for receipt reconciliation.",
+            "format": "int32"
+          },
+          "preparedEffects": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Prepared effects that have not been dispatched.",
+            "format": "int32"
+          },
+          "pendingApprovals": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Actual pending approval decisions.",
+            "format": "int32"
+          },
+          "otherUnresolvedProposals": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Unresolved proposals outside the owner-receipt candidate set.",
+            "format": "int32"
+          },
+          "uncertainProviderDispatches": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Provider dispatches whose output has not been recovered.",
+            "format": "int32"
+          }
+        },
+        "description": "Counts from one validated journal snapshot; unexamined effects have unknown outcomes."
+      },
+      "AgentProviderFailureCategory": {
+        "enum": [
+          "providerError",
+          "quotaOrBilling",
+          "rateLimit",
+          "requestCompatibility",
+          "providerConfiguration",
+          null
+        ],
+        "description": "Category of a model-provider failure, as a camel-case string: `quotaOrBilling` (the provider reported no remaining quota or credit, or blocked billing), `rateLimit` (the provider throttled the request), `requestCompatibility` (an OpenAI Chat Completions provider rejected reasoning effort combined with function tools), `providerConfiguration` (the provider profile failed its readiness validation, or a shared provider source rejected the connection's credential) or `providerError` (any other provider failure)."
+      },
+      "AgentToolApprovalBinding": {
+        "required": [
+          "batchId",
+          "intentId",
+          "semanticVersion",
+          "digest"
+        ],
+        "type": "object",
+        "properties": {
+          "batchId": {
+            "allOf": [
+              {
+                "description": "Original saved tool batch identity.",
+                "$ref": "#/components/schemas/AgentToolBatchId"
+              }
+            ],
+            "description": "Original saved tool batch identity."
+          },
+          "intentId": {
+            "allOf": [
+              {
+                "description": "Original business intent identity within the saved batch.",
+                "$ref": "#/components/schemas/AgentToolBusinessIntentId"
+              }
+            ],
+            "description": "Original business intent identity within the saved batch."
+          },
+          "semanticVersion": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Positive version of the proposal's semantic interpretation.",
+            "format": "int32"
+          },
+          "digest": {
+            "allOf": [
+              {
+                "description": "Digest binding the exact original proposal semantics.",
+                "$ref": "#/components/schemas/AgentToolSemanticDigest"
+              }
+            ],
+            "description": "Digest binding the exact original proposal semantics."
+          }
+        },
+        "description": "Immutable identity and semantic binding of one original saved tool proposal; it is not approval or dispatch authority."
+      },
+      "AgentToolBatchId": {
+        "required": [
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "description": "The batch identifier; never the all-zero GUID.",
+            "format": "uuid"
+          }
+        },
+        "description": "Identifier of a batch of agent tool calls proposed together by the model, as an object whose `value` is a non-empty GUID."
+      },
+      "AgentToolBusinessIntentId": {
+        "required": [
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "description": "The intent identifier; never the all-zero GUID.",
+            "format": "uuid"
+          }
+        },
+        "description": "Identifier of the business intent of one agent tool proposal, as an object whose `value` is a non-empty GUID."
+      },
+      "AgentToolContinuationRequirement": {
+        "type": "integer",
+        "description": "Continuation requirement: 0 None, 1 ProviderInputRequired, 2 EffectReconciliationRequired. This classification grants no authority to dispatch prepared effects. Values: 0 None, 1 ProviderInputRequired, 2 EffectReconciliationRequired."
+      },
+      "AgentToolSemanticDigest": {
+        "required": [
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "description": "The fingerprint: 64 lower-case hexadecimal characters."
+          }
+        },
+        "description": "SHA-256 fingerprint, as an object whose `value` holds 64 lower-case hexadecimal characters."
+      },
+      "ApiErrorItem": {
+        "required": [
+          "code",
+          "message",
+          "severity"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Stable machine-readable error code, for example `crmhr.party.not-found` or `agents.run-failed`. Branch on this value, not on the message."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable explanation for operators and logs. Its wording can change."
+          },
+          "severity": {
+            "description": "Severity of the reason, as a JSON integer: 0 Info, 1 Warning (request validation problems), 2 Error (failed commands). Any item in an error envelope means the request did not succeed.",
+            "$ref": "#/components/schemas/ErrorSeverity"
+          }
+        },
+        "description": "One reason in an error envelope."
+      },
+      "ApiErrorResponse": {
+        "required": [
+          "errors"
+        ],
+        "type": "object",
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiErrorItem"
+            },
+            "description": "The reasons the request was rejected or failed, in the order they were detected."
+          },
+          "effectContinuation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Bounded currently authorized effect knowledge after checkpoint or lease cleanup failure; absence never negates previously known commitment. No owner receipt contents are included.",
+                "$ref": "#/components/schemas/AgentEffectContinuation"
+              }
+            ],
+            "description": "Bounded currently authorized effect knowledge after checkpoint or lease cleanup failure; absence never negates previously known commitment. No owner receipt contents are included."
+          },
+          "effectLeaseReleaseUnconfirmed": {
+            "type": "boolean",
+            "description": "True when release of the original run coordination lease is unconfirmed. Preserve checkpoint knowledge and inspect cleanup before another slice."
+          },
+          "effectActivityFinalizationFailed": {
+            "type": "boolean",
+            "description": "True when saved-effect activity publication or disposal failed. Preserve supplied effect knowledge; this flag does not imply file-lease cleanup failure or authorize another effect."
+          },
+          "correlationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Server trace identifier of the failed request, for support and log correlation. Present on agent run and agent command failures; omitted otherwise. It is not an idempotency key and does not identify a committed effect."
+          },
+          "agentId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Identifier of the agent whose run or command failed. Omitted when the failure is not tied to an agent.",
+            "format": "uuid"
+          },
+          "executionRunId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Identifier of the agent execution run that failed, usable with the agent run read operations. Omitted when no execution run was created.",
+            "format": "uuid"
+          },
+          "chatSessionId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Identifier of the agent chat session in which the run failed. Omitted when the run was not part of a chat session.",
+            "format": "uuid"
+          },
+          "providerFailureCategory": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Category of a model-provider failure when an agent run failed while calling its provider: requestCompatibility is returned with HTTP 400, providerConfiguration with HTTP 422, and quotaOrBilling, rateLimit and providerError with HTTP 503. Omitted for other failures.",
+                "$ref": "#/components/schemas/AgentProviderFailureCategory"
+              }
+            ]
+          }
+        },
+        "description": "Error envelope of the general API families (for example agents, workflows, processes, projects and CRM/HR): an `errors` array with at least one item, plus correlation fields when an agent run or command failed. Project Structure, LLM Chat and shared-provider operations use their own error formats. The HTTP status alone does not prove that nothing was written; check the operation's documentation for its effect guarantees."
+      },
+      "ConversationArchiveRequest": {
+        "required": [
+          "membershipId",
+          "archived"
+        ],
+        "type": "object",
+        "properties": {
+          "membershipId": {
+            "type": "string",
+            "description": "Current membership incarnation from the inbox.",
+            "format": "uuid"
+          },
+          "archived": {
+            "type": "boolean",
+            "description": "True to archive this conversation and false to restore it."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Personal archive state. Other members' inboxes remain unchanged."
+      },
+      "ConversationConfirmation": {
+        "required": [
+          "conversationId"
+        ],
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "description": "Conversation identifier for the confirmed operation.",
+            "format": "uuid"
+          },
+          "messageId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Message identifier for a post, absent on creation.",
+            "format": "uuid"
+          }
+        },
+        "description": "Identifier of a confirmed conversation or message, including an identical replay."
+      },
+      "ConversationHeader": {
+        "required": [
+          "summary",
+          "members"
+        ],
+        "type": "object",
+        "properties": {
+          "summary": {
+            "allOf": [
+              {
+                "description": "Account-specific conversation metadata.",
+                "$ref": "#/components/schemas/ConversationInboxItem"
+              }
+            ],
+            "description": "Account-specific conversation metadata."
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConversationParticipant"
+            },
+            "description": "At most 50 visible members and invitations."
+          }
+        },
+        "description": "Conversation header and the participants visible to this active membership."
+      },
+      "ConversationHistoryPage": {
+        "required": [
+          "membershipId",
+          "items",
+          "hasOlder",
+          "hasNewer"
+        ],
+        "type": "object",
+        "properties": {
+          "membershipId": {
+            "type": "string",
+            "description": "Current membership identifier for acknowledgements and event resumption.",
+            "format": "uuid"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConversationText"
+            },
+            "description": "Up to 50 messages, oldest first."
+          },
+          "hasOlder": {
+            "type": "boolean",
+            "description": "More visible messages precede the first item."
+          },
+          "hasNewer": {
+            "type": "boolean",
+            "description": "More visible messages follow the last item."
+          }
+        },
+        "description": "A bounded chronological page belonging to one active membership."
+      },
+      "ConversationInboxItem": {
+        "required": [
+          "conversationId",
+          "membershipId",
+          "group",
+          "title",
+          "invited",
+          "invitationIncludesHistory",
+          "isOwner",
+          "archived",
+          "unreadCount",
+          "updatedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "description": "Stable conversation identifier.",
+            "format": "uuid"
+          },
+          "membershipId": {
+            "type": "string",
+            "description": "The caller's current membership identifier, replaced on reinvitation.",
+            "format": "uuid"
+          },
+          "group": {
+            "type": "boolean",
+            "description": "True for a group and false for a direct conversation."
+          },
+          "title": {
+            "type": "string",
+            "description": "Group title or the other person's display name."
+          },
+          "invited": {
+            "type": "boolean",
+            "description": "An invitation must be accepted before opening history."
+          },
+          "invitationIncludesHistory": {
+            "type": "boolean",
+            "description": "True for an outstanding invitation that includes earlier group messages after acceptance."
+          },
+          "isOwner": {
+            "type": "boolean",
+            "description": "True only for the owner of this group."
+          },
+          "archived": {
+            "type": "boolean",
+            "description": "Whether this account archived the conversation."
+          },
+          "unreadCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Visible messages from others after the account's read boundary.",
+            "format": "int32"
+          },
+          "updatedAtUtc": {
+            "type": "string",
+            "description": "Latest visible conversation activity or the time of the outstanding invitation.",
+            "format": "date-time"
+          }
+        },
+        "description": "One entry in the authenticated account's inbox or archive."
+      },
+      "ConversationInviteRequest": {
+        "required": [
+          "membershipId",
+          "userId"
+        ],
+        "type": "object",
+        "properties": {
+          "membershipId": {
+            "type": "string",
+            "description": "Current membership identifier of the group owner.",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "description": "Active account to invite. The invitee cannot read messages before accepting.",
+            "format": "uuid"
+          },
+          "includeHistory": {
+            "type": "boolean",
+            "description": "After acceptance include the owner's visible history, including chat uploads. Requires conversation read access. Omit or send false for new messages only.",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "description": "An invitation issued by the current group owner."
+      },
+      "ConversationOperation": {
+        "required": [
+          "startedConversationId",
+          "postedConversationId",
+          "messageId"
+        ],
+        "type": "object",
+        "properties": {
+          "startedConversationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Conversation created or reopened by the start operation.",
+            "format": "uuid"
+          },
+          "postedConversationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Destination conversation of a confirmed message.",
+            "format": "uuid"
+          },
+          "messageId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Posted message identifier in the visible membership.",
+            "format": "uuid"
+          }
+        },
+        "description": "Confirmed results for this account and submission. A start and a post may use the same identifier."
+      },
+      "ConversationParticipant": {
+        "required": [
+          "userId",
+          "displayName",
+          "isOwner",
+          "invited",
+          "invitationIncludesHistory",
+          "membershipId"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "description": "Account identifier in this workspace.",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string",
+            "description": "Member's display name within this conversation."
+          },
+          "isOwner": {
+            "type": "boolean",
+            "description": "Whether this person owns the group."
+          },
+          "invited": {
+            "type": "boolean",
+            "description": "Whether this membership is awaiting acceptance."
+          },
+          "invitationIncludesHistory": {
+            "type": "boolean",
+            "description": "True for a pending invitation with access to prior messages after acceptance. Only the owner sees pending participants."
+          },
+          "membershipId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Membership incarnation for removal, exposed only to the owner.",
+            "format": "uuid"
+          }
+        },
+        "description": "Current participants visible to the caller. Only owners see pending invitations and peer membership identifiers."
+      },
+      "ConversationPostRequest": {
+        "required": [
+          "membershipId",
+          "submissionId",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "membershipId": {
+            "type": "string",
+            "description": "Current membership incarnation from the inbox.",
+            "format": "uuid"
+          },
+          "submissionId": {
+            "type": "string",
+            "description": "New nonempty identifier, stable across retries of the same message.",
+            "format": "uuid"
+          },
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The message text, at most 16000 UTF-16 code units."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Plain text sent by the authenticated active member. Attachments and author overrides are unsupported."
+      },
+      "ConversationReadRequest": {
+        "required": [
+          "membershipId",
+          "messageId"
+        ],
+        "type": "object",
+        "properties": {
+          "membershipId": {
+            "type": "string",
+            "description": "Current membership incarnation from the inbox.",
+            "format": "uuid"
+          },
+          "messageId": {
+            "type": "string",
+            "description": "Identifier of a message visible to this membership.",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Observed message boundary for a personal, monotonic read acknowledgement."
+      },
+      "ConversationStartRequest": {
+        "required": [
+          "submissionId",
+          "group",
+          "title",
+          "recipients"
+        ],
+        "type": "object",
+        "properties": {
+          "submissionId": {
+            "type": "string",
+            "description": "New nonempty identifier reused only for identical attempts by this account.",
+            "format": "uuid"
+          },
+          "group": {
+            "type": "boolean",
+            "description": "True to create a group with invitations. False for a direct conversation."
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Required group name of up to 160 characters. Omit for a direct conversation."
+          },
+          "recipients": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Distinct active account identifiers. Supply one for a direct conversation and one to 49 for a group."
+          }
+        },
+        "additionalProperties": false,
+        "description": "A direct conversation or a group invitation request. The authenticated account is the creator."
+      },
+      "ConversationText": {
+        "required": [
+          "messageId",
+          "sequence",
+          "displayName",
+          "fromAgent",
+          "hasAttachment",
+          "text",
+          "createdAtUtc",
+          "tags"
+        ],
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "description": "Stable message identifier, also used for read acknowledgements.",
+            "format": "uuid"
+          },
+          "sequence": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Increasing message position within this conversation.",
+            "format": "int64"
+          },
+          "displayName": {
+            "type": "string",
+            "description": "Person or agent display name at send time. Names need not be unique."
+          },
+          "fromAgent": {
+            "type": "boolean",
+            "description": "True for an agent reply. Never infer authorship from the display name."
+          },
+          "hasAttachment": {
+            "type": "boolean",
+            "description": "True for a chat upload. The text is its filename. File content remains in the application."
+          },
+          "text": {
+            "type": "string",
+            "description": "Visible message body or the filename of a chat upload. Link-only messages have empty text."
+          },
+          "createdAtUtc": {
+            "type": "string",
+            "description": "Server-assigned UTC creation time.",
+            "format": "date-time"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Tag labels attached to this visible message."
+          }
+        },
+        "description": "Visible message without resource targets, attachment bytes, project metadata or private references."
+      },
+      "ConversationUpdates": {
+        "required": [
+          "cursor",
+          "gap",
+          "hasMore",
+          "readThrough",
+          "archived",
+          "updatedAtUtc",
+          "messageIds"
+        ],
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Exclusive cursor for a subsequent poll or Last-Event-ID on the same membership.",
+            "format": "int64"
+          },
+          "gap": {
+            "type": "boolean",
+            "description": "True when the cursor no longer matches available history. Fetch the latest history again."
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "More positions follow the current page."
+          },
+          "readThrough": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Personal read-through sequence at this observation.",
+            "format": "int64"
+          },
+          "archived": {
+            "type": "boolean",
+            "description": "Current archive state for this account."
+          },
+          "updatedAtUtc": {
+            "type": "string",
+            "description": "Most recent activity in the conversation.",
+            "format": "date-time"
+          },
+          "messageIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Up to 50 visible message IDs in increasing sequence order."
+          }
+        },
+        "description": "A page of durable message positions and current personal state. Contains no message bodies or actor details."
+      },
+      "ErrorSeverity": {
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "type": "integer",
+        "description": "Severity of an error, as a JSON integer: 0 Info, 1 Warning (for example a rejected request value), 2 Error (a failed command or operation).",
+        "format": "int32"
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Private conversations"
+    }
+  ]
+}

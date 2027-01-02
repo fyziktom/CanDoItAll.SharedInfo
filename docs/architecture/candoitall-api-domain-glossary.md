@@ -818,6 +818,35 @@ The importing instance approves a subset against the specific publication revisi
 
 **Anchors:** `SharedMediaGrant`, `SharedMediaService`, `SharedMediaApproval`.
 
+### AGT-021 — private conversation
+
+A direct or group message history visible to a registered user on a Shared
+host. Each participant has personal read and archive state.
+
+**Not the same as:** a Simple Chat conversation, technical agent session or
+organization-wide thread.
+
+**Anchors:** `ConversationInboxItem`, `ConversationHeader`, `/api/collaboration/conversations`.
+
+### AGT-022 — private conversation membership
+
+One invitation or period of participation for an account in a conversation.
+Reinviting a removed member issues a new membership ID. Visibility of earlier
+messages depends on that invitation's history grant and acceptance.
+
+**Not the same as:** an account ID, conversation ID or login session.
+
+**Anchors:** `ConversationParticipant`, `ConversationInviteRequest`, `ConversationHistoryPage`.
+
+### AGT-023 — private conversation cursor
+
+The exclusive sequence position used to resume polling or streaming for one
+membership. A client records it after processing the returned changes.
+
+**Not the same as:** a message UUID, personal read boundary or submission ID.
+
+**Anchors:** `ConversationUpdates`, `ConversationText`, `/api/collaboration/events`.
+
 ## Execution and effects
 
 ### RUN-001 — workflow definition

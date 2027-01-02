@@ -1,0 +1,4 @@
+interface:
+  display_name: "CanDoItAll Collaboration API"
+  short_description: "Read and sync private chats on a shared workspace"
+  default_prompt: "Use $candoitall-api-collaboration to check my private inbox and plan safe recovery of a conversation stream."

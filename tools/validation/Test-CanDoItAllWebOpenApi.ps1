@@ -1,18 +1,24 @@
 [CmdletBinding()]
 param(
     [string]$OpenApiPath,
-    [string]$ManifestPath
+    [string]$ManifestPath,
+    [ValidateSet('Personal', 'Collaboration')]
+    [string]$Surface = 'Personal'
 )
 
 $ErrorActionPreference = 'Stop'
 
 $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $supportRoot = Join-Path $repositoryRoot 'codex\skills\_candoitall-api-shared'
+$privateApi = $Surface -eq 'Collaboration'
+$privatePrefix = '/api/collaboration'
 if ([string]::IsNullOrWhiteSpace($OpenApiPath)) {
-    $OpenApiPath = Join-Path $supportRoot 'references\candoitall-web.openapi.json'
+    $file = if ($privateApi) { 'candoitall-collaboration' } else { 'candoitall-web' }
+    $OpenApiPath = Join-Path $supportRoot "references/$file.openapi.json"
 }
 if ([string]::IsNullOrWhiteSpace($ManifestPath)) {
-    $ManifestPath = Join-Path $supportRoot 'manifest.json'
+    $file = if ($privateApi) { 'collaboration-manifest.json' } else { 'manifest.json' }
+    $ManifestPath = Join-Path $supportRoot $file
 }
 
 $failures = [System.Collections.Generic.List[string]]::new()
@@ -71,8 +77,9 @@ if ($document -and $manifest) {
         'src/App/CanDoItAll.Web/CanDoItAll.Web.csproj') {
         Add-Failure 'OpenAPI manifest records an unexpected source web project.'
     }
-    if ([string]$manifest.source.environment -ne 'Development') {
-        Add-Failure "OpenAPI manifest environment must be 'Development'."
+    $environment = if ($privateApi) { 'Production' } else { 'Development' }
+    if ([string]$manifest.source.environment -cne $environment) {
+        Add-Failure "$Surface OpenAPI manifest environment must be '$environment'."
     }
     $workingTreeCleanProperty = $manifest.source.PSObject.Properties['workingTreeClean']
     if (-not $workingTreeCleanProperty) {
@@ -114,11 +121,18 @@ if ($document -and $manifest) {
     catch {
         Add-Failure 'OpenAPI manifest generatedUtc must be a round-trip timestamp.'
     }
-    foreach ($requiredRuntimeDocumentPath in @(
-        '/openapi/v1.json',
+    $runtimePaths = if ($privateApi) {
+        "$privatePrefix/openapi/v1.json"
+    }
+    else {
+        '/openapi/v1.json'
         '/swagger/v1/swagger.json'
-    )) {
-        if ($requiredRuntimeDocumentPath -notin @($manifest.source.runtimeDocumentPaths)) {
+    }
+    if (@($manifest.source.runtimeDocumentPaths).Count -ne @($runtimePaths).Count) {
+        Add-Failure "Unexpected runtime document path count for $Surface."
+    }
+    foreach ($requiredRuntimeDocumentPath in $runtimePaths) {
+        if ($requiredRuntimeDocumentPath -cnotin @($manifest.source.runtimeDocumentPaths)) {
             Add-Failure (
                 "OpenAPI manifest does not record runtime document path " +
                 "'$requiredRuntimeDocumentPath'."
@@ -137,6 +151,9 @@ if ($document -and $manifest) {
         )
     }
 
+    if ((Get-Item -LiteralPath $OpenApiPath).Length -ne [long]$manifest.artifact.byteCount) {
+        Add-Failure 'OpenAPI byte count does not match manifest.'
+    }
     $actualHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $OpenApiPath).Hash
     if ($actualHash -ne [string]$manifest.artifact.sha256) {
         Add-Failure (
@@ -164,16 +181,47 @@ if ($document -and $manifest) {
         )
     }
     $documentServerUrls = @($document.servers | ForEach-Object { [string]$_.url })
+    $allowedServer = if ($privateApi) {
+        '^https://127\.0\.0\.1:[1-9]\d{0,4}/?$'
+    }
+    else {
+        '^http://localhost:5032/?$'
+    }
     if ($documentServerUrls.Count -ne 1 -or
         $documentServerUrls[0] -cne [string]$manifest.artifact.serverUrl -or
-        [string]$manifest.artifact.serverUrl -cnotin @(
-            'http://localhost:5032',
-            'http://localhost:5032/'
+        -not [Uri]::IsWellFormedUriString($documentServerUrls[0], [UriKind]::Absolute) -or
+        $documentServerUrls[0] -cnotmatch $allowedServer) {
+        Add-Failure "$Surface OpenAPI must match its single loopback capture URL."
+    }
+    if ($privateApi) {
+        $config = $manifest.source.apiConfiguration
+        if ($config.'WebHost:Collaboration:Mode' -cne 'Shared') {
+            Add-Failure 'Collaboration requires Shared hosting.'
+        }
+        foreach ($flag in @(
+            'Api:Enabled',
+            'Api:Authorization:Enabled',
+            'Api:UserAuthentication:Enabled',
+            'Api:OpenApiEnabled'
         )) {
-        Add-Failure (
-            "OpenAPI document must match the manifest's single localhost:5032 " +
-            "HTTP root URL, including any trailing slash."
-        )
+            if ($config.$flag -isnot [bool] -or -not $config.$flag) {
+                Add-Failure "Collaboration capture requires $flag."
+            }
+        }
+        if (@($manifest.documentedOperationSets).Count -ne 1 -or
+            $manifest.documentedOperationSets[0].prefix -cne $privatePrefix) {
+            Add-Failure 'Document every private operation in the Collaboration skill.'
+        }
+        $bearer = $document.components.securitySchemes.Bearer
+        if ('Bearer' -cnotin $document.components.securitySchemes.PSObject.Properties.Name -or
+            $bearer.type -cne 'http' -or $bearer.scheme -cne 'bearer' -or $bearer.bearerFormat -cne 'JWT') {
+            Add-Failure 'Collaboration requires the HTTP Bearer JWT scheme.'
+        }
+        $operationIds = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        $stream = $document.paths."$privatePrefix/events".get.responses.'200'.content
+        if (-not $stream.'text/event-stream') {
+            Add-Failure 'The Collaboration event stream must expose text/event-stream.'
+        }
     }
 
     if (-not $document.paths) {
@@ -184,6 +232,9 @@ if ($document -and $manifest) {
         $pathCount = $pathProperties.Count
         foreach ($pathProperty in $pathProperties) {
             $route = [string]$pathProperty.Name
+            if ($route.StartsWith("$privatePrefix/", [StringComparison]::Ordinal) -ne $privateApi) {
+                Add-Failure "Unexpected $Surface OpenAPI path: $route"
+            }
             if (-not $route.StartsWith('/')) {
                 Add-Failure "OpenAPI path does not begin with '/': $route"
             }
@@ -198,6 +249,19 @@ if ($document -and $manifest) {
                 $routeOperationCount++
                 $operationCount++
                 $operation = $pathItemProperty.Value
+                if ($privateApi) {
+                    if ([string]::IsNullOrWhiteSpace($operation.operationId) -or
+                        -not $operationIds.Add($operation.operationId)) {
+                        Add-Failure "Missing or repeated Collaboration operation ID at $method $route."
+                    }
+                    $security = $operation.security
+                    if ($security -isnot [array] -or $security.Count -ne 1 -or
+                        @($security[0].PSObject.Properties.Name).Count -ne 1 -or
+                        $security[0].PSObject.Properties.Name -cne 'Bearer' -or
+                        $security[0].Bearer -isnot [array] -or $security[0].Bearer.Count -ne 0) {
+                        Add-Failure "$method $route must explicitly require Bearer authentication."
+                    }
+                }
                 if (-not $operation.PSObject.Properties['responses']) {
                     Add-Failure "OpenAPI operation $($method.ToUpperInvariant()) $route has no responses."
                 }
@@ -343,7 +407,7 @@ if ($document -and $manifest) {
                 )
                 continue
             }
-            if ([string]$declaredMethodProperty.Value.operationId -ne
+            if ([string]$declaredMethodProperty.Value.operationId -cne
                 [string]$declaredOperation.operationId) {
                 Add-Failure (
                     "Operation '$declaredOperationKey' has operationId " +

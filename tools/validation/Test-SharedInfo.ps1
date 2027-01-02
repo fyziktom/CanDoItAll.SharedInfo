@@ -36,6 +36,11 @@ $requiredPaths = @(
     'docs/inventory/2026-07-31-dotnet-10.0.302-baseline.md',
     'codex/skills/_candoitall-api-shared/README.md',
     'codex/skills/_candoitall-api-shared/manifest.json',
+    'codex/skills/_candoitall-api-shared/collaboration-manifest.json',
+    'codex/skills/_candoitall-api-shared/references/candoitall-collaboration.openapi.json',
+    'codex/skills/candoitall-api-collaboration/SKILL.md',
+    'codex/skills/candoitall-api-collaboration/agents/openai.yaml',
+    'codex/skills/candoitall-api-collaboration/references/private-conversations.md',
     'codex/skills/_candoitall-api-shared/references/live-transcription.md',
     'codex/skills/candoitall-api-inference/SKILL.md',
     'codex/skills/candoitall-api-inference/agents/openai.yaml',
@@ -98,16 +103,18 @@ $openApiValidatorPath = Join-Path (
     $repositoryRoot
 ) 'tools\validation\Test-CanDoItAllWebOpenApi.ps1'
 if (Test-Path -LiteralPath $openApiValidatorPath -PathType Leaf) {
-    try {
-        $openApiResult = & $openApiValidatorPath
-        if (-not $openApiResult -or
-            $openApiResult.Status -ne 'Passed' -or
-            $openApiResult.FailureCount -ne 0) {
-            Add-Failure 'CanDoItAll web OpenAPI validation did not report a passing result.'
+    foreach ($surface in 'Personal', 'Collaboration') {
+        try {
+            $openApiResult = & $openApiValidatorPath -Surface $surface
+            if (-not $openApiResult -or
+                $openApiResult.Status -ne 'Passed' -or
+                $openApiResult.FailureCount -ne 0) {
+                Add-Failure "$surface OpenAPI validation did not report a passing result."
+            }
         }
-    }
-    catch {
-        Add-Failure "CanDoItAll web OpenAPI validation failed: $($_.Exception.Message)"
+        catch {
+            Add-Failure "$surface OpenAPI validation failed: $($_.Exception.Message)"
+        }
     }
 }
 
@@ -119,6 +126,7 @@ if (Test-Path -LiteralPath $skillInstallerPath -PathType Leaf) {
         $requiredPackages = @(
             '_candoitall-api-shared',
             'candoitall-api-agents',
+            'candoitall-api-collaboration',
             'candoitall-api-inference',
             'candoitall-api-shared-providers',
             'candoitall-api-prompt-firewall'
@@ -648,10 +656,15 @@ if (Test-Path -LiteralPath $skillRoot) {
         }
 
         if ($skillName -like 'candoitall-api-*') {
-            foreach ($sharedApiSupportLink in @(
-                '../_candoitall-api-shared/references/candoitall-web.openapi.json',
+            $contractLinks = if ($skillName -eq 'candoitall-api-collaboration') {
+                '../_candoitall-api-shared/references/candoitall-collaboration.openapi.json'
+                '../_candoitall-api-shared/collaboration-manifest.json'
+            }
+            else {
+                '../_candoitall-api-shared/references/candoitall-web.openapi.json'
                 '../_candoitall-api-shared/manifest.json'
-            )) {
+            }
+            foreach ($sharedApiSupportLink in $contractLinks) {
                 if (-not $contents.Contains($sharedApiSupportLink)) {
                     Add-Failure (
                         "API skill '$skillName' does not reference shared contract support " +

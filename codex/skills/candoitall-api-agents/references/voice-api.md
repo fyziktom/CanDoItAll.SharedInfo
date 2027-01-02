@@ -35,6 +35,13 @@ selects a `providerProfileId` and `driverKind` (0 OpenAI HTTP, 1 Voice HTTP,
 2 OpenAI Realtime). Files require HTTP. An empty `model` follows the service
 default. Pin the exact model only when the user intends to keep it.
 
+`routing.autoSendRecording` controls completed microphone transcripts. Null
+or omission within a supplied routing object inherits the workspace preference.
+False keeps a draft for review. Workspace `AgentVoiceSettings.autoSendRecording`
+defaults to false. Automatic sending requires an unchanged empty composer
+and no review requirement. [Simple Chat dictation](../../candoitall-api-llm-chats/SKILL.md#dictation)
+uses its own definition preference.
+
 ## Transcription
 
 `POST /api/agents/voice/transcriptions` accepts `multipart/form-data` with either

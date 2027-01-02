@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "repository": "CanDoItAll",
+    "commit": "89bdf4b297ccccc66fdbdacbdb139c94af7a330f",
+    "tree": "7fc1a01f787b9c830e2c8dd1cc35801283d2cd42",
+    "workingTreeClean": true,
+    "branch": "development",
+    "dependencies": [
+      {
+        "repository": "CanDoItAll.Components",
+        "commit": "e4b9c6b8dc20292f7a06505503bc871bb0788536",
+        "tree": "8f06aa16b030c60370baaa05b634d0836d3eec65",
+        "workingTreeClean": false,
+        "workingTreeNote": "Only untracked files in codex/bundles. Tracked sources matched the recorded tree."
+      },
+      {
+        "repository": "CanDoItAll.FileTools",
+        "commit": "96ad73ae7413ce11c454b6a1912ebbfef581175c",
+        "tree": "fea46da49f4db90ec3ac577cf10ae3041e102084",
+        "workingTreeClean": true
+      }
+    ],
+    "webProject": "src/App/CanDoItAll.Web/CanDoItAll.Web.csproj",
+    "environment": "Production",
+    "generatedUtc": "2027-01-02T03:20:03Z",
+    "runtimeDocumentPaths": [
+      "/api/collaboration/openapi/v1.json"
+    ],
+    "apiConfiguration": {
+      "WebHost:Collaboration:Mode": "Shared",
+      "Api:Enabled": true,
+      "Api:Authorization:Enabled": true,
+      "Api:UserAuthentication:Enabled": true,
+      "Api:OpenApiEnabled": true,
+      "Api:AccessManagement:Enabled": true
+    },
+    "captureNote": "Windows HTTPS loopback host using the Release web assembly, isolated PostgreSQL 18.6 and synthetic accounts. Account management was enabled for provisioning. An ordinary user session with only api.collaboration.read fetched the private contract. The general OpenAPI document was unavailable. The server port is ephemeral.",
+    "configuration": "Release",
+    "sdkVersion": "11.0.101",
+    "runtimeVersion": "11.0.1",
+    "webAssemblySha256": "81268023907E00E93C30F970AD73EB444D4D7FCE85B22077FE1A95F8570FAEB1",
+    "verifiedThrough": "adcb9e78a7e3ed2e379e9b45df415a7c37116bb4",
+    "verificationNote": "The CI repair after capture changed only two test classifications. The product tree is unchanged."
+  },
+  "artifact": {
+    "file": "references/candoitall-collaboration.openapi.json",
+    "sha256": "3A1516CDDE08E2E346F83C29A754EA075E4E71412D2707E3886A553D3173213F",
+    "openapiVersion": "3.2.0",
+    "documentTitle": "CanDoItAll.Web | v1",
+    "documentVersion": "1.0.0",
+    "serverUrl": "https://127.0.0.1:52860",
+    "pathCount": 12,
+    "operationCount": 14,
+    "schemaCount": 28,
+    "byteCount": 95992
+  },
+  "routeFamilies": [
+    {
+      "prefix": "/api/collaboration",
+      "pathCount": 12,
+      "operationCount": 14
+    }
+  ],
+  "documentedOperationSets": [
+    {
+      "name": "Private conversations",
+      "prefix": "/api/collaboration",
+      "skillFile": "../candoitall-api-collaboration/references/private-conversations.md",
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/api/collaboration/conversations",
+          "operationId": "ListPrivateConversations"
+        },
+        {
+          "method": "POST",
+          "path": "/api/collaboration/conversations",
+          "operationId": "StartPrivateConversation"
+        },
+        {
+          "method": "GET",
+          "path": "/api/collaboration/conversations/{id}",
+          "operationId": "GetPrivateConversation"
+        },
+        {
+          "method": "GET",
+          "path": "/api/collaboration/conversations/{id}/messages",
+          "operationId": "ListPrivateMessages"
+        },
+        {
+          "method": "POST",
+          "path": "/api/collaboration/conversations/{id}/messages",
+          "operationId": "SendPrivateMessage"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/collaboration/conversations/{id}/read-state",
+          "operationId": "MarkPrivateConversationRead"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/collaboration/conversations/{id}/archive-state",
+          "operationId": "SetPrivateConversationArchive"
+        },
+        {
+          "method": "POST",
+          "path": "/api/collaboration/conversations/{id}/members",
+          "operationId": "InvitePrivateConversationMember"
+        },
+        {
+          "method": "POST",
+          "path": "/api/collaboration/conversations/{id}/members/{membershipId}/accept",
+          "operationId": "AcceptPrivateConversationInvitation"
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/collaboration/conversations/{id}/members/{membershipId}",
+          "operationId": "RemovePrivateConversationMember"
+        },
+        {
+          "method": "POST",
+          "path": "/api/collaboration/conversations/{id}/members/{membershipId}/leave",
+          "operationId": "LeavePrivateConversation"
+        },
+        {
+          "method": "GET",
+          "path": "/api/collaboration/operations/{submissionId}",
+          "operationId": "GetPrivateConversationOperation"
+        },
+        {
+          "method": "GET",
+          "path": "/api/collaboration/changes",
+          "operationId": "GetPrivateConversationChanges"
+        },
+        {
+          "method": "GET",
+          "path": "/api/collaboration/events",
+          "operationId": "StreamPrivateConversationChanges"
+        }
+      ]
+    }
+  ]
+}

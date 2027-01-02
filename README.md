@@ -28,6 +28,10 @@ records the application revision used to generate the current contract.
 | [`codex/plugins`](codex/plugins) | Maintained Codex plugin sources |
 | [`codex/marketplace.json`](codex/marketplace.json) | Repository marketplace catalog for the shared plugins |
 
+For HTTP clients, choose the [API contract for the target host](codex/README.md#api-contract-support).
+The [Collaboration skill](codex/skills/candoitall-api-collaboration/SKILL.md)
+covers private direct and group messaging on Shared workspaces.
+
 ## Operating Model
 
 1. Record a convention in `docs/standards`.

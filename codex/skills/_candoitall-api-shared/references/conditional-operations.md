@@ -5,6 +5,16 @@ Keep owner-issued originals, dataset/caller bindings, revisions and complete ope
 identities unchanged. Concurrency preconditions never grant permission. Preserve
 decimal-string revisions as strings to avoid rounding in JavaScript.
 
+## Private conversations on Shared
+
+Keep a fresh `submissionId` for each authorized start or post. Recover a
+lost response as the same user with `GET /api/collaboration/operations/{submissionId}`.
+Check the receipt for the correct operation and destination. If the outcome
+is uncertain, only retry the identical request under the same membership
+and key. A changed membership invalidates earlier read acknowledgements
+and event cursors. Follow the [private conversation examples](../../candoitall-api-collaboration/references/private-conversations.md)
+to reconcile invitations or resume a disconnected stream.
+
 ## Prompt firewall and experiments
 
 Check `GET /api/access/status` before using the

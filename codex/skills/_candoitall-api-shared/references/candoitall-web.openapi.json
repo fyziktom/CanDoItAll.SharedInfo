@@ -42666,7 +42666,7 @@
           "Agents"
         ],
         "summary": "Create an empty chat session for an agent, or read an existing session of that agent.",
-        "description": "Without `chatSessionId` a new, empty session titled \"New exploration thread\" is created for the agent; every call creates another session. With `chatSessionId` the existing session is returned unchanged and nothing is created. Sending a message without a session (`POST /api/agents/{agentId}/chat`) also creates one, so this operation is only needed to prepare a session in advance.\n\nAn unknown agent, or a `chatSessionId` that does not exist or belongs to another agent, is not translated into the error envelope: the request fails with a generic HTTP 500.\n\nAuthority: when API authorization is enabled, a valid bearer token satisfying this operation's capability policy; with authorization disabled (the development default) the route is open.",
+        "description": "Without `chatSessionId` a new, empty session titled \"New exploration thread\" is created for the agent; every call creates another session. With `chatSessionId` the existing session is returned unchanged and nothing is created. Sending a message without a session (`POST /api/agents/{agentId}/chat`) also creates one, so this operation is only needed to prepare a session in advance.\n\nAuthority: when API authorization is enabled, a valid bearer token satisfying this operation's capability policy; with authorization disabled (the development default) the route is open.",
         "operationId": "CreateAgentChatSession",
         "parameters": [
           {
@@ -42701,7 +42701,7 @@
             }
           },
           "404": {
-            "description": "The agent is unavailable through this API.",
+            "description": "The agent is unavailable (agents.not-found) or the requested session was not found for this agent (chat.session_not_found).",
             "content": {
               "application/json": {
                 "schema": {
@@ -42781,7 +42781,7 @@
             }
           },
           "404": {
-            "description": "The agent is unavailable through this API.",
+            "description": "The agent is unavailable (agents.not-found) or the requested session was not found for this agent (chat.session_not_found).",
             "content": {
               "application/json": {
                 "schema": {
@@ -67232,6 +67232,13 @@
             ],
             "description": "Microphone route. HTTP accepts a completed recording, Realtime streams while recording."
           },
+          "autoSendRecording": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Send completed microphone transcripts automatically when safe. False keeps a draft for review. Omit or use null to inherit the workspace setting."
+          },
           "files": {
             "oneOf": [
               {
@@ -67280,6 +67287,10 @@
               }
             ],
             "description": "The input route used by the browser microphone. File uploads always use speechToText. Values: 0 AfterStop, 1 Live."
+          },
+          "autoSendRecording": {
+            "type": "boolean",
+            "description": "Send a completed microphone transcript automatically in an unchanged, empty chat composer when no review is required. Defaults to review before sending."
           },
           "liveSpeechToText": {
             "allOf": [
@@ -72309,6 +72320,18 @@
               }
             ],
             "description": "Decision mode and threshold. Omitted for ordinary chats."
+          },
+          "voice": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Microphone and send preferences of this definition, including existing conversations. Absent when voice has never been configured.",
+                "$ref": "#/components/schemas/LlmChatVoiceSettings"
+              }
+            ],
+            "description": "Microphone and send preferences of this definition, including existing conversations. Absent when voice has never been configured."
           }
         },
         "description": "The editable current revision of an LLM Chat definition, returned by the manage-scoped `GET /api/llm-chats/{definitionId}/editor`. It holds every value an update needs, including the system prompt, and never provider credentials, endpoints or local paths."
@@ -72421,6 +72444,18 @@
               }
             ],
             "description": "Optional predicate preset. Supply the question in systemPrompt and omit chat generation settings."
+          },
+          "voice": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Dictation settings for all conversations of this definition. Null or omission disables voice on create and preserves it on update. Set isEnabled to false to disable it explicitly.",
+                "$ref": "#/components/schemas/LlmChatVoiceSettings"
+              }
+            ],
+            "description": "Dictation settings for all conversations of this definition. Null or omission disables voice on create and preserves it on update. Set isEnabled to false to disable it explicitly."
           }
         },
         "additionalProperties": false,
@@ -73029,6 +73064,39 @@
           }
         },
         "description": "Token counts reported by the model provider. They are quantities of model tokens, not money and not API bearer tokens; a count the provider did not report is 0."
+      },
+      "LlmChatVoiceSettings": {
+        "required": [
+          "isEnabled"
+        ],
+        "type": "object",
+        "properties": {
+          "isEnabled": {
+            "type": "boolean",
+            "description": "Enable microphone dictation for this Simple Chat. Disabled by default."
+          },
+          "microphone": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "An enabled transcription service with an explicit model and provider profile. Omission is valid only when dictation is disabled.",
+                "$ref": "#/components/schemas/AgentVoiceRoute"
+              }
+            ],
+            "description": "An enabled transcription service with an explicit model and provider profile. Omission is valid only when dictation is disabled."
+          },
+          "autoSendRecording": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "True sends a completed recording immediately. False keeps the text for review. Null or omission inherits the workspace preference."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Microphone preferences for the definition, shared by new and existing conversations independently of their pinned model revision."
       },
       "LlmMessageRole": {
         "enum": [

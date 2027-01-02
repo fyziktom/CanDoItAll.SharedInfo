@@ -1,5 +1,15 @@
 # Partner API Migration Matrix
 
+## Private conversations and dictation
+
+| Client assumption | Change to make | Verification |
+| --- | --- | --- |
+| A single Swagger document covers all chats | Use [Shared discovery](access-and-authentication.md#shared-private-conversations) for private messages. Keep Simple Chat turns and technical agent sessions on their respective contracts. | Fetch the private document as a read-granted user and verify all 14 operations. |
+| A conversation ID is sufficient for replay | Key the cursor by host, account, conversation and current membership. [Reconcile writes](../../candoitall-api-collaboration/references/private-conversations.md) by submission ID. | Remove and reinvite a test member. Reject the old read acknowledgement and load the new member's visible history. |
+| A filename gives the client access to a file | Check `hasAttachment`. Open authorized uploads in the application. | Compare a text message and upload with the same name. Test a history invitation after acceptance. |
+| Every microphone follows a pinned chat revision | Preserve [Simple Chat voice](../../candoitall-api-llm-chats/SKILL.md#dictation) and [agent routing](../../candoitall-api-agents/references/voice-api.md#agent-settings). | Verify omitted, false and inherited auto-send settings with an existing draft. |
+| Retrying agent session creation is safe | Reconcile the [agent session](../../candoitall-api-agents/SKILL.md) before repeating a create without an ID. | Distinguish `agents.not-found` from `chat.session_not_found` on 404. |
+
 ## Migrating to provider services and assigned media
 
 Keep each existing operation's role, request format and permission boundary.

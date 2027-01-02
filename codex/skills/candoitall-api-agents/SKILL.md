@@ -12,6 +12,14 @@ definition; every message in it starts its own governed agent execution run. For
 conversations under `/api/llm-chats`, use
 [`candoitall-api-llm-chats`](../candoitall-api-llm-chats/SKILL.md); do not substitute one chat contract
 for the other.
+For private messages between workspace users, including messages marked
+`fromAgent`, use [Collaboration](../candoitall-api-collaboration/SKILL.md).
+
+When preparing a technical agent session, `POST /api/agents/{agentId}/chat-sessions`
+without `chatSessionId` creates another empty session on each call. Supplying
+an existing ID retrieves that session unchanged. Check existing sessions after
+a lost response. On create or rename, distinguish an unavailable agent
+(`agents.not-found`) from a missing session for this agent (`chat.session_not_found`).
 
 ## Access
 

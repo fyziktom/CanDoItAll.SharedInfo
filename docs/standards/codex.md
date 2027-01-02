@@ -48,23 +48,29 @@ invariants but does not replace the repository documents.
 
 ## Shared API Contracts
 
-- Keep one generated CanDoItAll web OpenAPI snapshot in a non-discoverable underscore
-  support package under `codex/skills`.
+- Keep one generated CanDoItAll OpenAPI snapshot per independently exposed
+  contract in [the shared support package](../../codex/skills/_candoitall-api-shared/README.md).
+  Keep Personal and Shared private routes separate. A combined document would
+  advertise operations unavailable to the caller.
 - Generate the snapshot from a clean product-repository commit and record the commit,
   runtime document paths, environment, SHA-256, OpenAPI version, and path, operation, and
   schema counts.
 - If an authorized implementation must be published before it is committed, record the
   baseline commit, branch, `workingTreeClean: false`, and a prominent limitation note in
   both the manifest and support README. Never describe that capture as commit-clean.
-- Capture from the repository's canonical development URL so the OpenAPI `servers` value
-  and content hash do not drift with an arbitrary temporary port.
+- Capture Personal from the canonical development URL. Compare its two anonymous
+  document routes byte for byte. Capture the Shared private document from
+  `/api/collaboration/openapi/v1.json` on an isolated HTTPS loopback host with
+  a registered ordinary account granted only `api.collaboration.read`. Retain
+  its actual temporary server URL in both artifact and manifest. Never direct
+  clients to that port. Validate the bearer requirement on every private operation.
 - Record route-family counts that account for every documented path and operation.
 - Record the API exposure configuration alongside provenance. Capture the supported
   surface with JWT, user authentication and access management enabled so conditional
   account/session routes and bearer security metadata are included. Keep signing keys,
   passwords and hashes out of the snapshot and manifest; use isolated synthetic credentials.
-- Make every skill that operates the web API link to the shared snapshot and its
-  provenance manifest.
+- Link each web API skill to the snapshot and provenance manifest for its
+  hosting mode. Validate both contracts and their skill route tables in CI.
 - Treat a target host's live OpenAPI document as authoritative when its version differs
   from the recorded snapshot.
 - Update the snapshot, API-skill guidance, provenance, and validation together when the
